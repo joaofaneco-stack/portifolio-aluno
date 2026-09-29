@@ -1,968 +1,7374 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IA - A Nova Era da Evolução</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-        }
-        :root{
-            --bg: #06020f; /* Fundo roxo profundo */
-            --bg-card: #0e0622; /* Cards roxos escuros */
-            --primary: #00FF66; /* Verde Neon */
-            --secondary: #00E5FF; /* Azul Ciano */
-            --accent: #9E00FF; /* Roxo Neon */
-            --white: #E6F9FF; /* Branco azulado */
-            --muted: #7A89A4; /* Texto secundário azul/cinza */
-            --border: rgba(0, 255, 102, 0.15);
-            --gradient: linear-gradient(135deg, var(--secondary), var(--primary));
-        }
-        html{
-            scroll-behavior:smooth;
-        }
-        body{
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg);
-            color: var(--white);
-            overflow-x:hidden;
-            line-height: 1.6;
-        }
-        /* Canvas de Partículas */
-        #particles-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            pointer-events: none;
-        }
-        /* Fundo com Grid Cibernético */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: 
-                linear-gradient(rgba(0, 229, 255, 0.01) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 229, 255, 0.01) 1px, transparent 1px);
-            background-size: 40px 40px;
-            z-index: -2;
-        }
-        /* Barra de Progresso */
-        #progress{
-            position:fixed;
-            top:0;
-            left:0;
-            height:3px;
-            width:0%;
-            background: var(--gradient);
-            z-index:10000;
-        }
-        /* NAVBAR INTERATIVA */
-        nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(6, 2, 15, 0.75);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
-            z-index: 999;
-        }
-        .logo{
-            font-family: 'Syncopate', sans-serif;
-            font-weight:700;
-            font-size:1.1rem;
-            letter-spacing: 2px;
-            color: var(--white);
-            text-decoration: none;
-        }
-        
-        .logo span {
-            color: var(--primary);
-        }
-        .nav-container {
-            display: flex;
-            align-items: center;
-            position: relative;
-        }
-        .menu {
-            display: flex;
-            gap: 10px;
-            list-style: none;
-            position: relative;
-            background: rgba(255, 255, 255, 0.03);
-            padding: 6px;
-            border-radius: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .menu li {
-            position: relative;
-            z-index: 2;
-        }
-        .menu a {
-            color: var(--muted);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            padding: 10px 20px;
-            display: block;
-            border-radius: 20px;
-            transition: color 0.3s ease;
-        }
-        /* Indicador Dinâmico */
-        .nav-indicator {
-            position: absolute;
-            height: calc(100% - 12px);
-            background: rgba(0, 255, 102, 0.1);
-            border: 1px solid var(--primary);
-            box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
-            border-radius: 20px;
-            z-index: 1;
-            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-            pointer-events: none;
-            top: 6px;
-            left: 0;
-            opacity: 0;
-        }
-        .nav-indicator.clicked-state {
-            background: rgba(0, 229, 255, 0.15);
-            border-color: var(--secondary);
-            box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
-            animation: pulseClick 0.4s ease-out;
-        }
-        @keyframes pulseClick {
-            0% { transform: scale(0.95); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-        .menu a:hover { color: var(--primary); }
-        .menu a.active { color: var(--white); text-shadow: 0 0 8px rgba(0, 255, 102, 0.5); }
-        .menu a.active-click { color: var(--secondary); text-shadow: 0 0 8px rgba(0, 229, 255, 0.6); }
-        /* Menu Hamburguer */
-        .menu-toggle {
-            display: none;
-            flex-direction: column;
-            gap: 6px;
-            cursor: pointer;
-            background: none;
-            border: none;
-            z-index: 1000;
-        }
-        .menu-toggle span {
-            width: 28px;
-            height: 2px;
-            background-color: var(--white);
-            transition: 0.3s;
-        }
-        /* HERO SECTION */
-        .hero{
-            min-height:100vh;
-            display:flex;
-            align-items:center;
-            padding: 120px 8% 60px 8%;
-        }
-        .hero-box{
-            max-width: 800px;
-            text-align: left;
-        }
-        .hero small{
-            color: var(--secondary);
-            font-weight: 700;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            display: block;
-            margin-bottom: 15px;
-        }
-        .hero h1{
-            font-family: 'Syncopate', sans-serif;
-            font-size: clamp(2.3rem, 5.5vw, 4.2rem);
-            line-height: 1.2;
-            margin-bottom: 25px;
-            letter-spacing: -2px;
-        }
-        /* Efeito de Cursor Piscando */
-        .txt-type {
-            background: var(--gradient);
-            -webkit-background-clip:text;
-            -webkit-text-fill-color:transparent;
-            border-right: 3px solid var(--primary);
-            padding-right: 5px;
-            animation: blink 0.75s step-end infinite;
-        }
-        @keyframes blink {
-            from, to { border-color: transparent }
-            50% { border-color: var(--primary); }
-        }
-        .hero p{
-            font-size: 1.15rem;
-            color: var(--muted);
-            margin-bottom: 40px;
-            max-width: 600px;
-        }
-        .buttons{
-            display:flex;
-            gap:20px;
-            flex-wrap:wrap;
-        }
-        .btn{
-            padding:16px 35px;
-            border-radius:4px;
-            text-decoration:none;
-            font-weight:700;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: .4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .primary{
-            background: var(--primary);
-            color: #06020f;
-            font-weight: 800;
-            box-shadow: 0 0 30px rgba(0, 255, 102, 0.2);
-        }
-        .secondary{
-            border: 1px solid rgba(0, 229, 255, 0.3);
-            color: var(--white);
-        }
-        .btn:hover{
-            transform: translateY(-4px);
-            box-shadow: 0 10px 30px rgba(0, 255, 102, 0.3);
-        }
-        
-        .secondary:hover {
-            background: rgba(0, 229, 255, 0.05);
-            border-color: var(--secondary);
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
-        }
-        /* ANIMAÇÃO DE SCROLL */
-        .reveal {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        /* SEÇÕES */
-        section{
-            padding: 100px 8%;
-            max-width: 1400px;
-            margin: auto;
-        }
-        .section-tag{
-            color: var(--secondary);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-size: .8rem;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-        h2{
-            font-family: 'Syncopate', sans-serif;
-            font-size: clamp(1.6rem, 3.5vw, 2.5rem);
-            margin-bottom: 25px;
-            letter-spacing: -1px;
-        }
-        .lead{
-            color: var(--muted);
-            font-size: 1.15rem;
-            max-width: 750px;
-            margin-bottom: 60px;
-        }
-        /* CARDS */
-        .grid{
-            display:grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-        }
-        .card{
-            background: var(--bg-card);
-            padding: 40px;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.03);
-            position: relative;
-            overflow: hidden;
-            transition: .4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 3px;
-            background: var(--gradient);
-            opacity: 0;
-            transition: 0.3s;
-        }
-        .card:hover{
-            transform: translateY(-8px);
-            border-color: rgba(0, 229, 255, 0.3);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        }
-        .card:hover::before { opacity: 1; }
-        .card-icon {
-            font-size: 2rem;
-            display: block;
-            margin-bottom: 25px;
-            color: var(--primary);
-        }
-        .card h3{
-            font-size: 1.3rem;
-            margin-bottom: 15px;
-            font-weight: 600;
-        }
-        .card p{
-            color: var(--muted);
-            font-size: 0.95rem;
-        }
-        /* SIMULADOR INTERATIVO DE PROMPT */
-        .simulator-box {
-            background: var(--bg-card);
-            border: 1px solid rgba(0, 255, 102, 0.2);
-            border-radius: 12px;
-            padding: 30px;
-            max-width: 800px;
-            margin: 0 auto;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-        }
-        .sim-input-group {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-        .sim-input {
-            flex: 1;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 15px 20px;
-            border-radius: 6px;
-            color: var(--white);
-            font-family: inherit;
-            font-size: 1rem;
-            outline: none;
-            transition: 0.3s;
-        }
-        .sim-input:focus {
-            border-color: var(--secondary);
-            box-shadow: 0 0 15px rgba(0,229,255,0.1);
-        }
-        .sim-btn {
-            background: var(--primary);
-            color: #06020f;
-            border: none;
-            padding: 0 25px;
-            border-radius: 6px;
-            font-weight: 700;
-            cursor: pointer;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            letter-spacing: 1px;
-            transition: 0.3s;
-        }
-        .sim-btn:hover {
-            box-shadow: 0 0 20px var(--primary);
-            transform: translateY(-2px);
-        }
-        .sim-output {
-            background: rgba(0,0,0,0.2);
-            border-radius: 6px;
-            padding: 20px;
-            min-height: 100px;
-            border: 1px solid rgba(255,255,255,0.02);
-            font-size: 0.95rem;
-            color: var(--muted);
-        }
-        /* TIMELINE HISTÓRIA */
-        .history-flow {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        
-        .history-item {
-            display: flex;
-            gap: 30px;
-            background: var(--bg-card);
-            padding: 30px;
-            border-radius: 8px;
-            border-left: 4px solid var(--primary);
-        }
-        
-        .history-year {
-            font-family: 'Syncopate', sans-serif;
-            font-size: 1.5rem;
-            color: var(--primary);
-            min-width: 100px;
-        }
-        /* FAQ */
-        details {
-            background: var(--bg-card);
-            padding: 24px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border: 1px solid rgba(255,255,255,0.02);
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        details[open] { border-color: rgba(0, 229, 255, 0.2); }
-        summary {
-            font-size: 1.1rem;
-            font-weight: 600;
-            list-style: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        summary::after { content: '+'; color: var(--primary); font-size: 1.4rem; }
-        details[open] summary::after { content: '−'; }
-        /* SEÇÃO FINAL DA FOTO DE DEUS */
-        .divine-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 100px 8%;
-            border-top: 1px solid rgba(0, 229, 255, 0.1);
-            background: linear-gradient(to bottom, transparent, rgba(158, 0, 255, 0.03));
-        }
-        .divine-image-container {
-            max-width: 650px;
-            width: 100%;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 0 40px rgba(0, 229, 255, 0.2);
-            border: 1px solid var(--secondary);
-            margin-top: 30px;
-        }
-        .divine-image-container img {
-            width: 100%;
-            height: auto;
-            display: block;
-            filter: saturate(1.2) contrast(1.1);
-        }
-        /* VOLTAR AO TOPO */
-        #topBtn{
-            position:fixed;
-            bottom:40px;
-            right:40px;
-            width:50px;
-            height:50px;
-            border:none;
-            border-radius:4px;
-            font-size:18px;
-            cursor:pointer;
-            background: var(--primary);
-            color: #06020f;
-            display:none;
-            z-index:9999;
-            transition:.3s;
-            font-weight: bold;
-        }
-        #topBtn:hover{ transform: translateY(-5px); box-shadow: 0 0 20px var(--primary); }
-        /* BOTÃO FLUTUANTE DO WHATSAPP */
-        .whatsapp-float {
-            position: fixed;
-            bottom: 40px;
-            left: 40px;
-            background-color: #25d366;
-            color: #fff;
-            width: 60px;
-            height: 60px;
-            border-radius: 50px;
-            text-align: center;
-            font-size: 30px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            z-index: 10000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            transition: 0.3s;
-        }
-        .whatsapp-float:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 20px rgba(37, 211, 102, 0.6);
-        }
-        .whatsapp-icon-svg {
-            width: 32px;
-            height: 32px;
-            fill: white;
-        }
-        /* FOOTER */
-        footer{
-            margin-top: 120px;
-            padding: 80px 8%;
-            background: #04010a;
-            border-top: 1px solid rgba(255,255,255,0.02);
-        }
-        footer h3{
-            font-family: 'Syncopate', sans-serif;
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            color: var(--secondary);
-        }
-        footer p{ color: var(--muted); margin-bottom: 25px; }
-        footer .social{ display:flex; gap:15px; flex-wrap:wrap; }
-        footer .social span{
-            background: var(--bg-card);
-            padding: 10px 20px;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-        /* RESPONSIVIDADE */
-        @media(max-width: 992px) {
-            .menu-toggle { display: flex; }
-            
-            .menu {
-                position: fixed;
-                top: 0;
-                right: -100%;
-                width: 75%;
-                max-width: 320px;
-                height: 100vh;
-                background: #090314;
-                flex-direction: column;
-                justify-content: center;
-                gap: 20px;
-                padding: 40px;
-                border-radius: 0;
-                border: none;
-                border-left: 1px solid rgba(0, 229, 255, 0.1);
-                transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            }
-            .menu.active { right: 0; }
-            .nav-indicator { display: none; }
-            .menu a { width: 100%; text-align: center; }
-            .menu-toggle.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); background-color: var(--primary); }
-            .menu-toggle.active span:nth-child(2) { opacity: 0; }
-            .menu-toggle.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); background-color: var(--primary); }
-            
-            .history-item { flex-direction: column; gap: 10px; }
-            .sim-input-group { flex-direction: column; }
-            .sim-btn { padding: 15px; }
-            
-            .whatsapp-float { bottom: 20px; left: 20px; width: 50px; height: 50px; }
-            #topBtn { bottom: 20px; right: 20px; width: 45px; height: 45px; }
-        }
-    </style></head><body>
-    <canvas id="particles-canvas"></canvas>
-    <div id="progress"></div>
-    <a href="https://wa.me/5544984226741?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20a%20IA%20Evolution." class="whatsapp-float" target="_blank" aria-label="Contato via WhatsApp">
-        <svg class="whatsapp-icon-svg" viewBox="0 0 448 512">
-            <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
-        </svg>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#0b0b0b">
+
+<meta
+  name="description"
+  content="BarberKing — Barbearia premium em Curitiba. Cortes, barba, tratamentos, produtos e agendamento online."
+>
+
+<meta
+  name="keywords"
+  content="barbearia, barbeiro, corte masculino, barba, Curitiba, BarberKing, fade, corte de cabelo"
+>
+
+<meta name="author" content="BarberKing">
+
+<title>BarberKing | Barbearia Premium em Curitiba</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+  rel="stylesheet"
+>
+
+<style>
+
+/* =========================================================
+   RESET / VARIÁVEIS
+========================================================= */
+
+:root {
+  --gold: #c8a96e;
+  --gold-light: #efd49a;
+  --gold-dark: #9e7b42;
+
+  --black: #070707;
+  --dark: #0d0d0d;
+  --dark-2: #141414;
+  --dark-3: #1b1b1b;
+  --dark-4: #242424;
+  --dark-5: #303030;
+
+  --white: #fff;
+  --cream: #f5f0e8;
+
+  --text: #d4d0c9;
+  --muted: #89847c;
+
+  --red: #a51d25;
+  --green: #35b875;
+
+  --shadow:
+    0 25px 80px rgba(0, 0, 0, .55);
+
+  --radius: 4px;
+  --transition: .3s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  background: var(--black);
+  color: var(--text);
+  font-family: "Inter", sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-light);
+}
+
+/* =========================================================
+   UTILITÁRIOS
+========================================================= */
+
+.container {
+  width: min(1200px, calc(100% - 40px));
+  margin: auto;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.text-gold {
+  color: var(--gold);
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.no-scroll {
+  overflow: hidden;
+}
+
+/* =========================================================
+   LOADER
+========================================================= */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 99999;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  transition: opacity .6s ease, visibility .6s ease;
+}
+
+.loader.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader-content {
+  text-align: center;
+}
+
+.loader-logo {
+  font-family: "Bebas Neue";
+  font-size: 4rem;
+  letter-spacing: 8px;
+  color: var(--white);
+}
+
+.loader-logo span {
+  color: var(--gold);
+}
+
+.loader-line {
+  width: 160px;
+  height: 2px;
+  background: #333;
+  margin: 20px auto;
+  overflow: hidden;
+}
+
+.loader-line::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 40%;
+  background: var(--gold);
+  animation: loader 1.2s infinite ease-in-out;
+}
+
+@keyframes loader {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(350%);
+  }
+}
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+
+.topbar {
+  background: var(--gold);
+  color: var(--black);
+  height: 34px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.topbar strong {
+  margin-left: 5px;
+}
+
+/* =========================================================
+   NAVBAR
+========================================================= */
+
+.navbar {
+  position: fixed;
+  top: 34px;
+  left: 0;
+  width: 100%;
+
+  height: 76px;
+
+  z-index: 5000;
+
+  background: rgba(7, 7, 7, .82);
+  backdrop-filter: blur(18px);
+
+  border-bottom: 1px solid rgba(200, 169, 110, .12);
+
+  transition: var(--transition);
+}
+
+.navbar.scrolled {
+  top: 0;
+  background: rgba(7, 7, 7, .96);
+  box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+
+.nav-inner {
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-family: "Bebas Neue";
+  font-size: 2rem;
+  letter-spacing: 4px;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.logo span {
+  color: var(--gold);
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  list-style: none;
+}
+
+.nav-menu a {
+  position: relative;
+
+  color: #bdb8b0;
+  text-decoration: none;
+
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+
+  transition: var(--transition);
+}
+
+.nav-menu a::after {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+
+  width: 0;
+  height: 1px;
+
+  background: var(--gold);
+
+  transition: var(--transition);
+}
+
+.nav-menu a:hover {
+  color: var(--gold);
+}
+
+.nav-menu a:hover::after {
+  width: 100%;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-icon-btn {
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid rgba(200,169,110,.2);
+  background: transparent;
+
+  color: var(--gold);
+
+  display: grid;
+  place-items: center;
+
+  position: relative;
+
+  transition: var(--transition);
+}
+
+.nav-icon-btn:hover {
+  background: var(--gold);
+  color: var(--black);
+}
+
+.nav-count {
+  position: absolute;
+
+  right: -6px;
+  top: -6px;
+
+  min-width: 18px;
+  height: 18px;
+
+  border-radius: 50%;
+
+  background: var(--red);
+  color: white;
+
+  font-size: .6rem;
+  font-weight: 800;
+
+  display: grid;
+  place-items: center;
+}
+
+.nav-cta {
+  background: var(--gold);
+  color: var(--black);
+
+  border: none;
+
+  padding: 12px 22px;
+
+  font-size: .72rem;
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+
+  text-decoration: none;
+
+  transition: var(--transition);
+}
+
+.nav-cta:hover {
+  background: var(--gold-light);
+  transform: translateY(-2px);
+}
+
+.mobile-toggle {
+  display: none;
+
+  width: 44px;
+  height: 44px;
+
+  background: transparent;
+  border: 1px solid rgba(200,169,110,.2);
+
+  color: var(--gold);
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero {
+  min-height: 100vh;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  overflow: hidden;
+
+  padding-top: 110px;
+
+  background:
+    radial-gradient(
+      circle at 70% 50%,
+      rgba(200,169,110,.13),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 20% 80%,
+      rgba(139,26,26,.12),
+      transparent 30%
+    ),
+    #080808;
+}
+
+.hero::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0,0,0,.9),
+      rgba(0,0,0,.3),
+      rgba(0,0,0,.85)
+    );
+}
+
+.hero-pattern {
+  position: absolute;
+  inset: 0;
+
+  opacity: .025;
+
+  background-image:
+    linear-gradient(45deg, var(--gold) 1px, transparent 1px),
+    linear-gradient(-45deg, var(--gold) 1px, transparent 1px);
+
+  background-size: 70px 70px;
+}
+
+.hero-circle {
+  position: absolute;
+
+  width: 650px;
+  height: 650px;
+
+  right: -150px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  border: 1px solid rgba(200,169,110,.1);
+
+  border-radius: 50%;
+}
+
+.hero-circle::before,
+.hero-circle::after {
+  content: "";
+
+  position: absolute;
+
+  border: 1px solid rgba(200,169,110,.06);
+
+  border-radius: 50%;
+}
+
+.hero-circle::before {
+  inset: 70px;
+}
+
+.hero-circle::after {
+  inset: 140px;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+
+  max-width: 760px;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  color: var(--gold);
+
+  font-size: .7rem;
+  font-weight: 800;
+
+  letter-spacing: 4px;
+  text-transform: uppercase;
+
+  margin-bottom: 25px;
+}
+
+.hero-kicker::before {
+  content: "";
+
+  width: 40px;
+  height: 1px;
+
+  background: var(--gold);
+}
+
+.hero h1 {
+  font-family: "Bebas Neue";
+
+  font-size: clamp(5rem, 13vw, 10rem);
+
+  line-height: .82;
+
+  letter-spacing: 5px;
+
+  color: var(--white);
+
+  margin-bottom: 30px;
+}
+
+.hero h1 span {
+  color: var(--gold);
+}
+
+.hero-description {
+  max-width: 600px;
+
+  font-family: "Playfair Display";
+  font-style: italic;
+
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+
+  line-height: 1.7;
+
+  color: #c3bdb4;
+
+  margin-bottom: 35px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn {
+  min-height: 50px;
+
+  padding: 0 27px;
+
+  border: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  font-size: .72rem;
+  font-weight: 800;
+
+  letter-spacing: 1.8px;
+
+  text-transform: uppercase;
+
+  text-decoration: none;
+
+  transition: var(--transition);
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: var(--black);
+}
+
+.btn-primary:hover {
+  background: var(--gold-light);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(200,169,110,.2);
+}
+
+.btn-outline {
+  background: transparent;
+
+  border: 1px solid rgba(200,169,110,.55);
+
+  color: var(--gold);
+}
+
+.btn-outline:hover {
+  background: var(--gold);
+  color: var(--black);
+  transform: translateY(-3px);
+}
+
+.hero-stats {
+  position: absolute;
+
+  bottom: 35px;
+  left: 0;
+  right: 0;
+
+  z-index: 2;
+}
+
+.stats-inner {
+  display: flex;
+  gap: 45px;
+}
+
+.stat {
+  border-left: 1px solid rgba(200,169,110,.3);
+  padding-left: 18px;
+}
+
+.stat-number {
+  font-family: "Bebas Neue";
+
+  font-size: 2.3rem;
+
+  line-height: 1;
+
+  color: var(--gold);
+}
+
+.stat-label {
+  font-size: .62rem;
+
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+
+  color: var(--muted);
+}
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+section {
+  padding: 110px 0;
+}
+
+.section-heading {
+  text-align: center;
+  max-width: 720px;
+
+  margin: 0 auto 65px;
+}
+
+.section-kicker {
+  display: block;
+
+  color: var(--gold);
+
+  font-size: .68rem;
+  font-weight: 800;
+
+  letter-spacing: 4px;
+  text-transform: uppercase;
+
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-family: "Bebas Neue";
+
+  color: var(--white);
+
+  font-size: clamp(3rem, 6vw, 5rem);
+
+  letter-spacing: 4px;
+
+  line-height: .95;
+
+  margin-bottom: 20px;
+}
+
+.section-description {
+  color: var(--muted);
+
+  font-size: .92rem;
+
+  line-height: 1.9;
+}
+
+/* =========================================================
+   ABOUT
+========================================================= */
+
+.about {
+  background:
+    linear-gradient(
+      135deg,
+      #121212,
+      #171717
+    );
+}
+
+.about-grid {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 80px;
+
+  align-items: center;
+}
+
+.about-image {
+  position: relative;
+
+  min-height: 600px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(200,169,110,.15),
+      transparent
+    ),
+    var(--dark-3);
+
+  border: 1px solid rgba(200,169,110,.15);
+
+  overflow: hidden;
+}
+
+.about-image::before {
+  content: "BK";
+
+  position: absolute;
+
+  font-family: "Bebas Neue";
+
+  font-size: 18rem;
+
+  color: rgba(200,169,110,.035);
+
+  right: -20px;
+  bottom: -70px;
+}
+
+.about-image-content {
+  height: 100%;
+  min-height: 600px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 10rem;
+
+  filter: grayscale(.2);
+}
+
+.about-frame {
+  position: absolute;
+
+  inset: 25px;
+
+  border: 1px solid rgba(200,169,110,.25);
+
+  pointer-events: none;
+}
+
+.about-badge {
+  position: absolute;
+
+  right: 0;
+  bottom: 0;
+
+  width: 145px;
+  height: 145px;
+
+  background: var(--gold);
+
+  color: var(--black);
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+}
+
+.about-badge strong {
+  font-family: "Bebas Neue";
+
+  font-size: 3.3rem;
+
+  line-height: 1;
+}
+
+.about-badge span {
+  font-size: .6rem;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+}
+
+.about-content .section-title {
+  text-align: left;
+}
+
+.about-text {
+  color: var(--muted);
+
+  font-size: .92rem;
+
+  line-height: 1.9;
+
+  margin-bottom: 18px;
+}
+
+.features {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+
+  margin-top: 30px;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 15px;
+
+  background: rgba(255,255,255,.025);
+
+  border: 1px solid rgba(200,169,110,.08);
+}
+
+.feature-icon {
+  color: var(--gold);
+
+  font-size: 1.2rem;
+}
+
+.feature span:last-child {
+  font-size: .73rem;
+
+  font-weight: 700;
+
+  color: #ddd;
+
+  text-transform: uppercase;
+
+  letter-spacing: .8px;
+}
+
+/* =========================================================
+   SERVICES
+========================================================= */
+
+.services {
+  background: var(--black);
+}
+
+.service-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 18px;
+}
+
+.service-card {
+  position: relative;
+
+  background:
+    linear-gradient(
+      145deg,
+      #171717,
+      #101010
+    );
+
+  border: 1px solid rgba(200,169,110,.09);
+
+  padding: 35px 30px;
+
+  overflow: hidden;
+
+  transition: var(--transition);
+}
+
+.service-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold),
+    transparent
+  );
+
+  transform: translateX(-100%);
+
+  transition: .5s;
+}
+
+.service-card:hover {
+  transform: translateY(-7px);
+
+  border-color: rgba(200,169,110,.25);
+
+  box-shadow: var(--shadow);
+}
+
+.service-card:hover::before {
+  transform: translateX(0);
+}
+
+.service-number {
+  position: absolute;
+
+  top: 20px;
+  right: 25px;
+
+  font-family: "Bebas Neue";
+
+  color: rgba(200,169,110,.1);
+
+  font-size: 4rem;
+}
+
+.service-icon {
+  font-size: 2.3rem;
+
+  margin-bottom: 22px;
+}
+
+.service-name {
+  font-family: "Playfair Display";
+
+  color: var(--white);
+
+  font-size: 1.3rem;
+
+  margin-bottom: 12px;
+}
+
+.service-desc {
+  color: var(--muted);
+
+  font-size: .83rem;
+
+  line-height: 1.8;
+
+  min-height: 90px;
+}
+
+.service-bottom {
+  margin-top: 25px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: flex-end;
+}
+
+.service-time {
+  color: var(--gold);
+
+  font-size: .65rem;
+
+  font-weight: 700;
+
+  letter-spacing: 1.5px;
+
+  text-transform: uppercase;
+}
+
+.service-price {
+  font-family: "Bebas Neue";
+
+  color: var(--gold);
+
+  font-size: 2rem;
+}
+
+/* =========================================================
+   BARBERS
+========================================================= */
+
+.barbers {
+  background: var(--dark-2);
+}
+
+.barber-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 18px;
+}
+
+.barber-card {
+  background: var(--dark-3);
+
+  border: 1px solid rgba(200,169,110,.08);
+
+  overflow: hidden;
+
+  transition: var(--transition);
+}
+
+.barber-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow);
+}
+
+.barber-photo {
+  aspect-ratio: 4 / 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 7rem;
+
+  position: relative;
+
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      rgba(200,169,110,.12),
+      transparent 45%
+    ),
+    #222;
+}
+
+.barber-photo::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background:
+    linear-gradient(
+      to top,
+      rgba(0,0,0,.8),
+      transparent 50%
+    );
+}
+
+.barber-status {
+  position: absolute;
+
+  z-index: 2;
+
+  left: 15px;
+  top: 15px;
+
+  padding: 6px 10px;
+
+  background: rgba(53,184,117,.12);
+
+  border: 1px solid rgba(53,184,117,.3);
+
+  color: var(--green);
+
+  font-size: .58rem;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+}
+
+.barber-info {
+  padding: 25px;
+}
+
+.barber-name {
+  font-family: "Playfair Display";
+
+  color: var(--white);
+
+  font-size: 1.25rem;
+
+  margin-bottom: 6px;
+}
+
+.barber-role {
+  color: var(--gold);
+
+  font-size: .62rem;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+
+  margin-bottom: 15px;
+}
+
+.barber-bio {
+  color: var(--muted);
+
+  font-size: .76rem;
+
+  line-height: 1.7;
+
+  margin-bottom: 17px;
+}
+
+.barber-rating {
+  color: var(--gold);
+
+  font-size: .8rem;
+}
+
+.barber-rating span {
+  color: var(--muted);
+
+  margin-left: 5px;
+
+  font-size: .68rem;
+}
+
+/* =========================================================
+   GALERIA
+========================================================= */
+
+.gallery {
+  background: var(--black);
+}
+
+.gallery-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  grid-auto-rows: 230px;
+
+  gap: 8px;
+}
+
+.gallery-item {
+  position: relative;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      #262626,
+      #121212
+    );
+
+  display: grid;
+  place-items: center;
+
+  font-size: 5rem;
+
+  border: 1px solid rgba(200,169,110,.08);
+}
+
+.gallery-item:nth-child(1),
+.gallery-item:nth-child(6) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.gallery-item::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: rgba(200,169,110,.15);
+
+  opacity: 0;
+
+  transition: var(--transition);
+}
+
+.gallery-item:hover::after {
+  opacity: 1;
+}
+
+.gallery-label {
+  position: absolute;
+
+  left: 18px;
+  bottom: 18px;
+
+  z-index: 2;
+
+  color: white;
+
+  font-size: .7rem;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   LOJA
+========================================================= */
+
+.shop {
+  background: var(--dark-2);
+}
+
+.shop-toolbar {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  flex-wrap: wrap;
+
+  margin-bottom: 35px;
+}
+
+.filters {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.filter {
+  background: transparent;
+
+  border: 1px solid rgba(200,169,110,.18);
+
+  color: var(--muted);
+
+  padding: 10px 17px;
+
+  font-size: .65rem;
+
+  font-weight: 800;
+
+  letter-spacing: 1.3px;
+
+  text-transform: uppercase;
+
+  transition: var(--transition);
+}
+
+.filter.active,
+.filter:hover {
+  background: var(--gold);
+
+  border-color: var(--gold);
+
+  color: var(--black);
+}
+
+.search-box {
+  display: flex;
+
+  align-items: center;
+
+  min-width: 250px;
+
+  background: var(--dark-4);
+
+  border: 1px solid rgba(200,169,110,.12);
+}
+
+.search-box span {
+  padding-left: 13px;
+}
+
+.search-box input {
+  width: 100%;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  color: white;
+
+  padding: 12px;
+
+  font-size: .75rem;
+}
+
+.product-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 18px;
+}
+
+.product-card {
+  position: relative;
+
+  background: #151515;
+
+  border: 1px solid rgba(200,169,110,.08);
+
+  overflow: hidden;
+
+  transition: var(--transition);
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+
+  box-shadow: var(--shadow);
+}
+
+.product-image {
+  aspect-ratio: 1;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(200,169,110,.1),
+      transparent 60%
+    ),
+    #222;
+
+  display: grid;
+  place-items: center;
+
+  font-size: 5rem;
+
+  position: relative;
+}
+
+.product-badge {
+  position: absolute;
+
+  left: 13px;
+  top: 13px;
+
+  padding: 5px 8px;
+
+  background: var(--red);
+
+  color: white;
+
+  font-size: .55rem;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+}
+
+.favorite {
+  position: absolute;
+
+  right: 13px;
+  top: 13px;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 50%;
+
+  border: 1px solid rgba(200,169,110,.15);
+
+  background: rgba(0,0,0,.45);
+
+  color: #aaa;
+
+  z-index: 2;
+
+  transition: var(--transition);
+}
+
+.favorite.active,
+.favorite:hover {
+  color: #e34b54;
+
+  border-color: rgba(227,75,84,.4);
+}
+
+.product-info {
+  padding: 22px;
+}
+
+.product-category {
+  color: var(--gold);
+
+  font-size: .58rem;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+
+  margin-bottom: 8px;
+}
+
+.product-name {
+  color: var(--white);
+
+  font-family: "Playfair Display";
+
+  font-size: 1rem;
+
+  margin-bottom: 9px;
+}
+
+.product-desc {
+  color: var(--muted);
+
+  font-size: .7rem;
+
+  line-height: 1.6;
+
+  margin-bottom: 18px;
+
+  min-height: 45px;
+}
+
+.product-footer {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+}
+
+.product-price {
+  font-family: "Bebas Neue";
+
+  color: var(--gold);
+
+  font-size: 1.8rem;
+}
+
+.add-cart {
+  border: none;
+
+  background: var(--gold);
+
+  color: var(--black);
+
+  padding: 10px 13px;
+
+  font-size: .58rem;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+
+  transition: var(--transition);
+}
+
+.add-cart:hover {
+  background: var(--gold-light);
+}
+
+/* =========================================================
+   CART DRAWER
+========================================================= */
+
+.overlay {
+  position: fixed;
+
+  inset: 0;
+
+  background: rgba(0,0,0,.75);
+
+  backdrop-filter: blur(4px);
+
+  z-index: 8000;
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  transition: var(--transition);
+}
+
+.overlay.open {
+  opacity: 1;
+
+  visibility: visible;
+}
+
+.cart-drawer {
+  position: fixed;
+
+  z-index: 9000;
+
+  right: 0;
+  top: 0;
+
+  width: min(450px, 100%);
+
+  height: 100vh;
+
+  background: var(--dark-2);
+
+  border-left: 1px solid rgba(200,169,110,.15);
+
+  transform: translateX(100%);
+
+  transition: transform .4s ease;
+
+  display: flex;
+
+  flex-direction: column;
+}
+
+.cart-drawer.open {
+  transform: translateX(0);
+}
+
+.cart-header {
+  padding: 25px;
+
+  border-bottom: 1px solid rgba(200,169,110,.12);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+}
+
+.cart-title {
+  font-family: "Bebas Neue";
+
+  color: white;
+
+  font-size: 2rem;
+
+  letter-spacing: 3px;
+}
+
+.close-btn {
+  width: 38px;
+  height: 38px;
+
+  background: transparent;
+
+  border: 1px solid rgba(200,169,110,.15);
+
+  color: var(--muted);
+}
+
+.cart-body {
+  flex: 1;
+
+  overflow-y: auto;
+
+  padding: 20px 25px;
+}
+
+.cart-item {
+  display: grid;
+
+  grid-template-columns: 65px 1fr auto;
+
+  gap: 12px;
+
+  align-items: center;
+
+  padding: 17px 0;
+
+  border-bottom: 1px solid rgba(200,169,110,.08);
+}
+
+.cart-item-image {
+  width: 65px;
+  height: 65px;
+
+  display: grid;
+  place-items: center;
+
+  background: var(--dark-4);
+
+  font-size: 2rem;
+}
+
+.cart-item-name {
+  color: white;
+
+  font-size: .78rem;
+
+  font-weight: 700;
+
+  margin-bottom: 5px;
+}
+
+.cart-item-price {
+  color: var(--gold);
+
+  font-family: "Bebas Neue";
+
+  font-size: 1.1rem;
+}
+
+.qty {
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  margin-top: 7px;
+}
+
+.qty button {
+  width: 24px;
+  height: 24px;
+
+  border: 1px solid rgba(200,169,110,.2);
+
+  background: var(--dark-4);
+
+  color: var(--gold);
+}
+
+.qty span {
+  color: white;
+
+  font-size: .75rem;
+
+  min-width: 18px;
+
+  text-align: center;
+}
+
+.remove-item {
+  background: transparent;
+
+  border: none;
+
+  color: #777;
+
+  font-size: .8rem;
+}
+
+.cart-footer {
+  padding: 25px;
+
+  border-top: 1px solid rgba(200,169,110,.12);
+}
+
+.cart-row {
+  display: flex;
+
+  justify-content: space-between;
+
+  margin-bottom: 10px;
+
+  font-size: .8rem;
+}
+
+.cart-total {
+  color: var(--gold);
+
+  font-family: "Bebas Neue";
+
+  font-size: 1.8rem;
+}
+
+.free-shipping {
+  margin: 15px 0;
+
+  color: var(--gold);
+
+  font-size: .68rem;
+
+  line-height: 1.6;
+}
+
+.progress {
+  height: 4px;
+
+  background: #333;
+
+  margin-top: 7px;
+}
+
+.progress-bar {
+  height: 100%;
+
+  background: var(--gold);
+
+  width: 0;
+
+  transition: .4s;
+}
+
+.coupon {
+  display: flex;
+
+  gap: 7px;
+
+  margin: 15px 0;
+}
+
+.coupon input {
+  min-width: 0;
+  flex: 1;
+
+  background: var(--dark-4);
+
+  border: 1px solid rgba(200,169,110,.12);
+
+  color: white;
+
+  outline: none;
+
+  padding: 11px;
+
+  font-size: .7rem;
+}
+
+.coupon button {
+  border: none;
+
+  background: var(--dark-5);
+
+  color: var(--gold);
+
+  padding: 0 14px;
+
+  font-size: .62rem;
+
+  font-weight: 800;
+
+  text-transform: uppercase;
+}
+
+.checkout-button {
+  width: 100%;
+
+  padding: 17px;
+
+  border: none;
+
+  background: var(--gold);
+
+  color: var(--black);
+
+  font-size: .72rem;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+}
+
+.empty-cart {
+  text-align: center;
+
+  padding: 80px 20px;
+
+  color: var(--muted);
+}
+
+.empty-cart-icon {
+  font-size: 4rem;
+
+  display: block;
+
+  margin-bottom: 15px;
+}
+
+/* =========================================================
+   AGENDAMENTO
+========================================================= */
+
+.booking {
+  background:
+    radial-gradient(
+      circle at 90% 50%,
+      rgba(200,169,110,.08),
+      transparent 35%
+    ),
+    #111;
+}
+
+.booking-grid {
+  display: grid;
+
+  grid-template-columns: .8fr 1.2fr;
+
+  gap: 70px;
+
+  align-items: start;
+}
+
+.booking-info .section-title {
+  text-align: left;
+}
+
+.booking-info-text {
+  color: var(--muted);
+
+  line-height: 1.9;
+
+  font-size: .9rem;
+
+  margin-bottom: 30px;
+}
+
+.hours {
+  border-top: 1px solid rgba(200,169,110,.15);
+}
+
+.hours-row {
+  display: flex;
+
+  justify-content: space-between;
+
+  padding: 14px 0;
+
+  border-bottom: 1px solid rgba(200,169,110,.08);
+
+  font-size: .75rem;
+}
+
+.hours-row span:last-child {
+  color: var(--gold);
+
+  font-weight: 700;
+}
+
+.booking-box {
+  background: var(--dark-3);
+
+  border: 1px solid rgba(200,169,110,.12);
+
+  padding: 40px;
+
+  box-shadow: var(--shadow);
+}
+
+.booking-title {
+  font-family: "Bebas Neue";
+
+  font-size: 2rem;
+
+  color: white;
+
+  letter-spacing: 3px;
+
+  margin-bottom: 28px;
+}
+
+.form-grid {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 16px;
+}
+
+.form-group {
+  margin-bottom: 17px;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: block;
+
+  color: var(--gold);
+
+  font-size: .6rem;
+
+  font-weight: 800;
+
+  letter-spacing: 1.8px;
+
+  text-transform: uppercase;
+
+  margin-bottom: 7px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+
+  border: 1px solid rgba(200,169,110,.12);
+
+  background: var(--dark-4);
+
+  color: white;
+
+  outline: none;
+
+  padding: 13px 14px;
+
+  font-size: .78rem;
+
+  transition: var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(200,169,110,.05);
+}
+
+select option {
+  background: var(--dark-4);
+}
+
+textarea {
+  min-height: 90px;
+
+  resize: vertical;
+}
+
+.required {
+  color: var(--red);
+}
+
+.booking-summary {
+  margin-top: 20px;
+
+  padding: 18px;
+
+  background: rgba(200,169,110,.05);
+
+  border: 1px solid rgba(200,169,110,.12);
+}
+
+.summary-title {
+  color: var(--gold);
+
+  font-size: .6rem;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+
+  margin-bottom: 12px;
+}
+
+.summary-row {
+  display: flex;
+
+  justify-content: space-between;
+
+  font-size: .75rem;
+
+  margin-bottom: 7px;
+}
+
+.summary-row strong {
+  color: white;
+}
+
+.booking-submit {
+  width: 100%;
+
+  border: none;
+
+  background: var(--gold);
+
+  color: var(--black);
+
+  padding: 17px;
+
+  margin-top: 15px;
+
+  font-size: .7rem;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+
+  transition: var(--transition);
+}
+
+.booking-submit:hover {
+  background: var(--gold-light);
+
+  transform: translateY(-2px);
+}
+
+.booking-success {
+  display: none;
+
+  text-align: center;
+
+  padding: 40px 15px;
+}
+
+.booking-success-icon {
+  font-size: 4rem;
+
+  margin-bottom: 20px;
+}
+
+.booking-success h3 {
+  font-family: "Playfair Display";
+
+  color: white;
+
+  font-size: 1.5rem;
+
+  margin-bottom: 10px;
+}
+
+.booking-success p {
+  color: var(--muted);
+
+  line-height: 1.7;
+
+  font-size: .8rem;
+}
+
+/* =========================================================
+   TESTEMUNHOS
+========================================================= */
+
+.testimonials {
+  background: var(--black);
+}
+
+.testimonial-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 18px;
+}
+
+.testimonial {
+  background: var(--dark-2);
+
+  border: 1px solid rgba(200,169,110,.08);
+
+  padding: 30px;
+
+  position: relative;
+
+  transition: var(--transition);
+}
+
+.testimonial:hover {
+  transform: translateY(-5px);
+}
+
+.quote {
+  font-family: Georgia;
+
+  color: var(--gold);
+
+  opacity: .3;
+
+  font-size: 4rem;
+
+  line-height: .5;
+
+  margin-bottom: 20px;
+}
+
+.stars {
+  color: var(--gold);
+
+  letter-spacing: 3px;
+
+  font-size: .8rem;
+
+  margin-bottom: 18px;
+}
+
+.testimonial-text {
+  font-family: "Playfair Display";
+
+  font-style: italic;
+
+  color: #c4beb6;
+
+  line-height: 1.8;
+
+  font-size: .88rem;
+
+  margin-bottom: 25px;
+}
+
+.author {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
+.author-avatar {
+  width: 45px;
+  height: 45px;
+
+  border-radius: 50%;
+
+  background: var(--gold);
+
+  color: var(--black);
+
+  display: grid;
+
+  place-items: center;
+
+  font-weight: 800;
+
+  font-size: .75rem;
+}
+
+.author-name {
+  color: white;
+
+  font-weight: 700;
+
+  font-size: .78rem;
+}
+
+.author-meta {
+  color: var(--gold);
+
+  font-size: .62rem;
+
+  margin-top: 3px;
+}
+
+/* =========================================================
+   FIDELIDADE
+========================================================= */
+
+.loyalty {
+  background:
+    linear-gradient(
+      135deg,
+      #171006,
+      #0d0d0d 50%,
+      #171006
+    );
+
+  position: relative;
+
+  overflow: hidden;
+}
+
+.loyalty::before {
+  content: "KING";
+
+  position: absolute;
+
+  font-family: "Bebas Neue";
+
+  font-size: 25rem;
+
+  color: rgba(200,169,110,.025);
+
+  right: -50px;
+  top: 50%;
+
+  transform: translateY(-50%);
+}
+
+.loyalty-content {
+  position: relative;
+
+  z-index: 2;
+
+  text-align: center;
+
+  max-width: 850px;
+
+  margin: auto;
+}
+
+.crown {
+  font-size: 4rem;
+
+  margin-bottom: 15px;
+}
+
+.loyalty-cards {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 15px;
+
+  margin: 35px 0;
+}
+
+.loyalty-card {
+  padding: 30px 20px;
+
+  background: rgba(200,169,110,.05);
+
+  border: 1px solid rgba(200,169,110,.18);
+}
+
+.loyalty-number {
+  color: var(--gold);
+
+  font-family: "Bebas Neue";
+
+  font-size: 3rem;
+}
+
+.loyalty-card p {
+  color: var(--muted);
+
+  font-size: .72rem;
+
+  line-height: 1.6;
+}
+
+/* =========================================================
+   FAQ
+========================================================= */
+
+.faq {
+  background: var(--dark-2);
+}
+
+.faq-list {
+  max-width: 850px;
+
+  margin: auto;
+}
+
+.faq-item {
+  border-bottom: 1px solid rgba(200,169,110,.12);
+}
+
+.faq-question {
+  width: 100%;
+
+  background: transparent;
+
+  border: none;
+
+  color: white;
+
+  padding: 22px 0;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  text-align: left;
+
+  font-size: .85rem;
+
+  font-weight: 700;
+}
+
+.faq-question span:last-child {
+  color: var(--gold);
+
+  font-size: 1.3rem;
+
+  transition: var(--transition);
+}
+
+.faq-item.open .faq-question span:last-child {
+  transform: rotate(45deg);
+}
+
+.faq-answer {
+  max-height: 0;
+
+  overflow: hidden;
+
+  transition: .4s ease;
+}
+
+.faq-answer p {
+  color: var(--muted);
+
+  font-size: .78rem;
+
+  line-height: 1.8;
+
+  padding-bottom: 20px;
+}
+
+/* =========================================================
+   LOCALIZAÇÃO
+========================================================= */
+
+.location {
+  background: var(--black);
+}
+
+.location-grid {
+  display: grid;
+
+  grid-template-columns: .8fr 1.2fr;
+
+  gap: 50px;
+
+  align-items: center;
+}
+
+.contact-item {
+  display: flex;
+
+  gap: 15px;
+
+  margin-bottom: 24px;
+}
+
+.contact-icon {
+  flex: 0 0 45px;
+
+  height: 45px;
+
+  border: 1px solid rgba(200,169,110,.2);
+
+  background: rgba(200,169,110,.04);
+
+  color: var(--gold);
+
+  display: grid;
+
+  place-items: center;
+}
+
+.contact-label {
+  color: var(--gold);
+
+  font-size: .58rem;
+
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+
+  text-transform: uppercase;
+
+  margin-bottom: 4px;
+}
+
+.contact-value {
+  color: #ddd;
+
+  font-size: .78rem;
+
+  line-height: 1.7;
+}
+
+.map {
+  height: 480px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #1c1c1c,
+      #111
+    );
+
+  border: 1px solid rgba(200,169,110,.12);
+
+  display: grid;
+
+  place-items: center;
+
+  position: relative;
+
+  overflow: hidden;
+}
+
+.map::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 45%,
+      rgba(200,169,110,.06) 45%,
+      rgba(200,169,110,.06) 46%,
+      transparent 46%
+    );
+
+  background-size: 60px 60px;
+}
+
+.map-pin {
+  position: relative;
+
+  z-index: 2;
+
+  text-align: center;
+}
+
+.map-pin-icon {
+  font-size: 4rem;
+}
+
+.map-pin p {
+  color: white;
+
+  font-weight: 700;
+
+  font-size: .8rem;
+
+  margin-top: 8px;
+}
+
+/* =========================================================
+   NEWSLETTER
+========================================================= */
+
+.newsletter {
+  background: var(--gold);
+
+  color: var(--black);
+
+  padding: 65px 0;
+}
+
+.newsletter-grid {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 30px;
+}
+
+.newsletter h2 {
+  font-family: "Bebas Neue";
+
+  font-size: 3rem;
+
+  letter-spacing: 2px;
+
+  line-height: .9;
+}
+
+.newsletter p {
+  font-size: .78rem;
+
+  margin-top: 8px;
+
+  opacity: .7;
+}
+
+.newsletter-form {
+  display: flex;
+
+  min-width: 400px;
+}
+
+.newsletter-form input {
+  background: rgba(255,255,255,.5);
+
+  border: none;
+
+  color: var(--black);
+
+  padding: 15px;
+
+  outline: none;
+}
+
+.newsletter-form button {
+  border: none;
+
+  background: var(--black);
+
+  color: var(--gold);
+
+  padding: 0 25px;
+
+  font-size: .65rem;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+footer {
+  background: #050505;
+
+  border-top: 1px solid rgba(200,169,110,.15);
+
+  padding: 70px 0 25px;
+}
+
+.footer-grid {
+  display: grid;
+
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+
+  gap: 50px;
+
+  margin-bottom: 50px;
+}
+
+.footer-brand p {
+  color: var(--muted);
+
+  font-size: .75rem;
+
+  line-height: 1.8;
+
+  max-width: 350px;
+
+  margin: 18px 0 20px;
+}
+
+.socials {
+  display: flex;
+
+  gap: 8px;
+}
+
+.social {
+  width: 38px;
+  height: 38px;
+
+  display: grid;
+
+  place-items: center;
+
+  border: 1px solid rgba(200,169,110,.15);
+
+  color: var(--gold);
+
+  text-decoration: none;
+
+  font-size: .75rem;
+
+  transition: var(--transition);
+}
+
+.social:hover {
+  background: var(--gold);
+
+  color: var(--black);
+}
+
+.footer-title {
+  color: white;
+
+  font-family: "Bebas Neue";
+
+  letter-spacing: 2px;
+
+  margin-bottom: 18px;
+}
+
+.footer-links {
+  list-style: none;
+}
+
+.footer-links li {
+  margin-bottom: 10px;
+}
+
+.footer-links a {
+  color: var(--muted);
+
+  text-decoration: none;
+
+  font-size: .72rem;
+
+  transition: var(--transition);
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+
+  padding-left: 5px;
+}
+
+.footer-bottom {
+  padding-top: 25px;
+
+  border-top: 1px solid rgba(200,169,110,.08);
+
+  display: flex;
+
+  justify-content: space-between;
+
+  color: #5f5b56;
+
+  font-size: .65rem;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 10000;
+
+  background: rgba(0,0,0,.86);
+
+  backdrop-filter: blur(7px);
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  padding: 20px;
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  transition: var(--transition);
+}
+
+.modal.open {
+  opacity: 1;
+
+  visibility: visible;
+}
+
+.modal-box {
+  width: min(520px, 100%);
+
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  background: var(--dark-2);
+
+  border: 1px solid rgba(200,169,110,.18);
+
+  padding: 40px;
+
+  position: relative;
+
+  transform: scale(.95);
+
+  transition: .3s;
+}
+
+.modal.open .modal-box {
+  transform: scale(1);
+}
+
+.modal-close {
+  position: absolute;
+
+  top: 15px;
+  right: 15px;
+
+  width: 35px;
+  height: 35px;
+
+  background: transparent;
+
+  border: 1px solid rgba(200,169,110,.12);
+
+  color: var(--muted);
+}
+
+.modal-title {
+  font-family: "Bebas Neue";
+
+  color: white;
+
+  font-size: 2.5rem;
+
+  letter-spacing: 3px;
+
+  margin-bottom: 8px;
+}
+
+.modal-subtitle {
+  color: var(--muted);
+
+  font-size: .75rem;
+
+  margin-bottom: 25px;
+}
+
+/* =========================================================
+   CHECKOUT MODAL
+========================================================= */
+
+.checkout-products {
+  margin-bottom: 25px;
+}
+
+.checkout-product {
+  display: flex;
+
+  justify-content: space-between;
+
+  padding: 12px 0;
+
+  border-bottom: 1px solid rgba(200,169,110,.08);
+
+  font-size: .75rem;
+}
+
+.checkout-product span:last-child {
+  color: var(--gold);
+}
+
+.payment-methods {
+  display: grid;
+
+  grid-template-columns: repeat(3,1fr);
+
+  gap: 8px;
+
+  margin: 10px 0 20px;
+}
+
+.payment-method {
+  background: var(--dark-4);
+
+  border: 1px solid rgba(200,169,110,.12);
+
+  color: var(--muted);
+
+  padding: 13px 5px;
+
+  text-align: center;
+
+  font-size: .65rem;
+
+  transition: var(--transition);
+}
+
+.payment-method.active {
+  border-color: var(--gold);
+
+  color: var(--gold);
+
+  background: rgba(200,169,110,.05);
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+.toast {
+  position: fixed;
+
+  z-index: 20000;
+
+  right: 25px;
+  bottom: 25px;
+
+  max-width: 360px;
+
+  background: var(--gold);
+
+  color: var(--black);
+
+  padding: 15px 20px;
+
+  font-size: .72rem;
+
+  font-weight: 800;
+
+  box-shadow: var(--shadow);
+
+  transform: translateY(130px);
+
+  opacity: 0;
+
+  transition: .4s;
+}
+
+.toast.show {
+  transform: translateY(0);
+
+  opacity: 1;
+}
+
+/* =========================================================
+   FLOATING BUTTONS
+========================================================= */
+
+.whatsapp {
+  position: fixed;
+
+  right: 25px;
+  bottom: 95px;
+
+  width: 55px;
+  height: 55px;
+
+  border-radius: 50%;
+
+  background: #25d366;
+
+  color: white;
+
+  display: grid;
+
+  place-items: center;
+
+  font-size: 1.5rem;
+
+  text-decoration: none;
+
+  z-index: 4000;
+
+  box-shadow: 0 10px 30px rgba(37,211,102,.3);
+
+  transition: var(--transition);
+}
+
+.whatsapp:hover {
+  transform: scale(1.1);
+}
+
+.back-top {
+  position: fixed;
+
+  right: 25px;
+  bottom: 25px;
+
+  width: 45px;
+  height: 45px;
+
+  background: var(--gold);
+
+  border: none;
+
+  color: var(--black);
+
+  z-index: 4000;
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  transition: var(--transition);
+}
+
+.back-top.show {
+  opacity: 1;
+
+  visibility: visible;
+}
+
+/* =========================================================
+   REVEAL ANIMATION
+========================================================= */
+
+.reveal {
+  opacity: 0;
+
+  transform: translateY(35px);
+
+  transition:
+    opacity .7s ease,
+    transform .7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+
+  transform: translateY(0);
+}
+
+/* =========================================================
+   RESPONSIVO
+========================================================= */
+
+@media (max-width: 1050px) {
+
+  .nav-menu {
+    gap: 15px;
+  }
+
+  .nav-cta {
+    display: none;
+  }
+
+  .barber-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+
+  .topbar {
+    font-size: .55rem;
+    padding: 0 10px;
+    text-align: center;
+  }
+
+  .navbar {
+    top: 34px;
+  }
+
+  .navbar.scrolled {
+    top: 0;
+  }
+
+  .nav-menu {
+    position: fixed;
+
+    top: 110px;
+    left: 0;
+    right: 0;
+
+    background: rgba(13,13,13,.98);
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    padding: 25px;
+
+    gap: 22px;
+
+    transform: translateY(-20px);
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transition: .3s;
+
+    border-bottom: 1px solid rgba(200,169,110,.15);
+  }
+
+  .nav-menu.open {
+    transform: translateY(0);
+
+    opacity: 1;
+
+    visibility: visible;
+  }
+
+  .mobile-toggle {
+    display: grid;
+
+    place-items: center;
+  }
+
+  .nav-actions .nav-icon-btn {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 140px;
+  }
+
+  .hero-circle {
+    width: 400px;
+    height: 400px;
+  }
+
+  .hero-stats {
+    position: relative;
+
+    bottom: auto;
+
+    margin-top: 80px;
+  }
+
+  .stats-inner {
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .about-grid,
+  .booking-grid,
+  .location-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-image {
+    min-height: 450px;
+  }
+
+  .about-image-content {
+    min-height: 450px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+  }
+
+  .testimonial-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2,1fr);
+
+    grid-auto-rows: 180px;
+  }
+
+  .gallery-item:nth-child(1),
+  .gallery-item:nth-child(6) {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+
+  .newsletter-grid {
+    flex-direction: column;
+
+    align-items: stretch;
+  }
+
+  .newsletter-form {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .container {
+    width: min(100% - 28px, 1200px);
+  }
+
+  section {
+    padding: 75px 0;
+  }
+
+  .hero h1 {
+    font-size: clamp(4.5rem, 23vw, 7rem);
+  }
+
+  .hero-description {
+    font-size: 1rem;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+  }
+
+  .hero-buttons .btn {
+    width: 100%;
+  }
+
+  .stats-inner {
+    justify-content: space-between;
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+  }
+
+  .stat-label {
+    font-size: .5rem;
+  }
+
+  .service-grid,
+  .barber-grid,
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-box {
+    padding: 25px 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.full {
+    grid-column: auto;
+  }
+
+  .loyalty-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+
+    gap: 8px;
+
+    text-align: center;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-item:nth-child(1),
+  .gallery-item:nth-child(6) {
+    grid-column: auto;
+  }
+
+  .newsletter-form {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .newsletter-form button {
+    padding: 15px;
+  }
+
+  .whatsapp {
+    right: 18px;
+    bottom: 85px;
+  }
+
+  .back-top {
+    right: 18px;
+    bottom: 25px;
+  }
+}
+
+/* =========================================================
+   REDUÇÃO DE MOVIMENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =======================================================
+     LOADER
+======================================================= -->
+
+<div class="loader" id="loader">
+  <div class="loader-content">
+    <div class="loader-logo">
+      BARBER<span>KING</span>
+    </div>
+
+    <div class="loader-line"></div>
+
+    <small style="color:#777;letter-spacing:3px;">
+      ESTILO & TRADIÇÃO
+    </small>
+  </div>
+</div>
+
+<!-- =======================================================
+     TOPBAR
+======================================================= -->
+
+<div class="topbar">
+  ✦ PRIMEIRA VISITA? GANHE 10% DE DESCONTO COM O CUPOM
+  <strong>REI10</strong>
+</div>
+
+<!-- =======================================================
+     NAV
+======================================================= -->
+
+<nav class="navbar" id="navbar">
+
+  <div class="container nav-inner">
+
+    <a href="#home" class="logo">
+      BARBER<span>KING</span>
     </a>
-    <nav>
-        <a href="#" class="logo">IA <span>//</span> EVOLUTION</a>
-        <div class="nav-container">
-            <button class="menu-toggle" id="mobile-menu" aria-label="Abrir Menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
+
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#servicos">Serviços</a></li>
+      <li><a href="#barbeiros">Barbeiros</a></li>
+      <li><a href="#galeria">Galeria</a></li>
+      <li><a href="#loja">Loja</a></li>
+      <li><a href="#avaliacoes">Avaliações</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+
+    <div class="nav-actions">
+
+      <button
+        class="nav-icon-btn"
+        onclick="openCart()"
+        aria-label="Abrir carrinho"
+      >
+        🛒
+        <span class="nav-count" id="cartCount">0</span>
+      </button>
+
+      <button
+        class="nav-icon-btn"
+        onclick="openAccount()"
+        aria-label="Minha conta"
+      >
+        👤
+      </button>
+
+      <a href="#agendamento" class="nav-cta">
+        Agendar
+      </a>
+
+      <button
+        class="mobile-toggle"
+        id="mobileToggle"
+        onclick="toggleMobileMenu()"
+        aria-label="Abrir menu"
+      >
+        ☰
+      </button>
+
+    </div>
+
+  </div>
+
+</nav>
+
+<!-- =======================================================
+     HERO
+======================================================= -->
+
+<section class="hero" id="home">
+
+  <div class="hero-pattern"></div>
+  <div class="hero-circle"></div>
+
+  <div class="container">
+
+    <div class="hero-content reveal">
+
+      <div class="hero-kicker">
+        DESDE 2010
+      </div>
+
+      <h1>
+        BARBER
+        <span>KING</span>
+      </h1>
+
+      <p class="hero-description">
+        Não é apenas um corte.
+        É presença, personalidade e confiança.
+        Uma experiência premium criada para quem sabe
+        que estilo começa nos detalhes.
+      </p>
+
+      <div class="hero-buttons">
+
+        <a
+          href="#agendamento"
+          class="btn btn-primary"
+        >
+          ✦ Agendar horário
+        </a>
+
+        <a
+          href="#servicos"
+          class="btn btn-outline"
+        >
+          Ver serviços
+        </a>
+
+      </div>
+
+    </div>
+
+    <div class="hero-stats">
+
+      <div class="stats-inner">
+
+        <div class="stat">
+          <div
+            class="stat-number"
+            data-counter="14"
+          >
+            0
+          </div>
+
+          <div class="stat-label">
+            Anos de experiência
+          </div>
+        </div>
+
+        <div class="stat">
+          <div
+            class="stat-number"
+            data-counter="12000"
+          >
+            0
+          </div>
+
+          <div class="stat-label">
+            Clientes
+          </div>
+        </div>
+
+        <div class="stat">
+          <div
+            class="stat-number"
+            data-counter="4.9"
+          >
+            0
+          </div>
+
+          <div class="stat-label">
+            Avaliação
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     SOBRE
+======================================================= -->
+
+<section class="about" id="sobre">
+
+  <div class="container">
+
+    <div class="about-grid">
+
+      <div class="about-image reveal">
+
+        <div class="about-frame"></div>
+
+        <div class="about-image-content">
+          💈
+        </div>
+
+        <div class="about-badge">
+          <strong>14+</strong>
+          <span>Anos de história</span>
+        </div>
+
+      </div>
+
+      <div class="about-content reveal">
+
+        <span class="section-kicker">
+          ✦ Nossa história
+        </span>
+
+        <h2 class="section-title">
+          A ARTE DE<br>
+          SER REI
+        </h2>
+
+        <p class="about-text">
+          A BarberKing nasceu de uma ideia simples:
+          transformar um corte de cabelo em uma experiência.
+        </p>
+
+        <p class="about-text">
+          Desde 2010, construímos nossa reputação através
+          de técnica, atendimento personalizado e paixão
+          genuína pela barbearia.
+        </p>
+
+        <p class="about-text">
+          Aqui, cada detalhe importa. Da toalha quente ao
+          acabamento final, queremos que você saia melhor
+          do que entrou.
+        </p>
+
+        <div class="features">
+
+          <div class="feature">
+            <span class="feature-icon">🏆</span>
+            <span>Profissionais especializados</span>
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">💈</span>
+            <span>Técnicas tradicionais</span>
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">✨</span>
+            <span>Produtos premium</span>
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">⏱️</span>
+            <span>Horário reservado</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     SERVIÇOS
+======================================================= -->
+
+<section class="services" id="servicos">
+
+  <div class="container">
+
+    <div class="section-heading reveal">
+
+      <span class="section-kicker">
+        ✦ O que fazemos
+      </span>
+
+      <h2 class="section-title">
+        SERVIÇOS PREMIUM
+      </h2>
+
+      <p class="section-description">
+        Técnicas tradicionais combinadas com tendências modernas
+        para criar um resultado pensado para você.
+      </p>
+
+    </div>
+
+    <div class="service-grid">
+
+      <div class="service-card reveal">
+
+        <span class="service-number">01</span>
+
+        <div class="service-icon">✂️</div>
+
+        <h3 class="service-name">
+          Corte Clássico
+        </h3>
+
+        <p class="service-desc">
+          Corte personalizado utilizando máquina e tesoura,
+          com acabamento detalhado e finalização profissional.
+        </p>
+
+        <div class="service-bottom">
+
+          <span class="service-time">
+            ⏱ 30 min
+          </span>
+
+          <span class="service-price">
+            R$ 45
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="service-card reveal">
+
+        <span class="service-number">02</span>
+
+        <div class="service-icon">🪒</div>
+
+        <h3 class="service-name">
+          Barba Completa
+        </h3>
+
+        <p class="service-desc">
+          Modelagem, toalha quente, navalha e hidratação
+          para deixar a barba alinhada e confortável.
+        </p>
+
+        <div class="service-bottom">
+
+          <span class="service-time">
+            ⏱ 25 min
+          </span>
+
+          <span class="service-price">
+            R$ 40
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="service-card reveal">
+
+        <span class="service-number">03</span>
+
+        <div class="service-icon">👑</div>
+
+        <h3 class="service-name">
+          Combo King
+        </h3>
+
+        <p class="service-desc">
+          Corte, barba, sobrancelha e hidratação.
+          A experiência completa BarberKing.
+        </p>
+
+        <div class="service-bottom">
+
+          <span class="service-time">
+            ⏱ 80 min
+          </span>
+
+          <span class="service-price">
+            R$ 110
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="service-card reveal">
+
+        <span class="service-number">04</span>
+
+        <div class="service-icon">💧</div>
+
+        <h3 class="service-name">
+          Hidratação
+        </h3>
+
+        <p class="service-desc">
+          Tratamento para recuperar hidratação,
+          maciez e aparência saudável dos fios.
+        </p>
+
+        <div class="service-bottom">
+
+          <span class="service-time">
+            ⏱ 35 min
+          </span>
+
+          <span class="service-price">
+            R$ 55
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="service-card reveal">
+
+        <span class="service-number">05</span>
+
+        <div class="service-icon">🎨</div>
+
+        <h3 class="service-name">
+          Coloração
+        </h3>
+
+        <p class="service-desc">
+          Luzes, mechas, coloração e técnicas modernas
+          para quem quer um visual diferente.
+        </p>
+
+        <div class="service-bottom">
+
+          <span class="service-time">
+            ⏱ 90 min
+          </span>
+
+          <span class="service-price">
+            R$ 120
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="service-card reveal">
+
+        <span class="service-number">06</span>
+
+        <div class="service-icon">✨</div>
+
+        <h3 class="service-name">
+          Sobrancelha
+        </h3>
+
+        <p class="service-desc">
+          Design masculino para equilibrar o formato
+          do rosto e valorizar sua expressão.
+        </p>
+
+        <div class="service-bottom">
+
+          <span class="service-time">
+            ⏱ 15 min
+          </span>
+
+          <span class="service-price">
+            R$ 25
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     BARBEIROS
+======================================================= -->
+
+<section class="barbers" id="barbeiros">
+
+  <div class="container">
+
+    <div class="section-heading reveal">
+
+      <span class="section-kicker">
+        ✦ Nossa equipe
+      </span>
+
+      <h2 class="section-title">
+        OS MESTRES
+      </h2>
+
+      <p class="section-description">
+        Cada profissional possui sua especialidade.
+        Escolha quem combina com o seu estilo.
+      </p>
+
+    </div>
+
+    <div class="barber-grid">
+
+      <article class="barber-card reveal">
+
+        <div class="barber-photo">
+
+          <span class="barber-status">
+            ● Disponível
+          </span>
+
+          👨🏻‍🦱
+
+        </div>
+
+        <div class="barber-info">
+
+          <h3 class="barber-name">
+            Ricardo Oliveira
+          </h3>
+
+          <div class="barber-role">
+            Master Barber
+          </div>
+
+          <p class="barber-bio">
+            Especialista em cortes clássicos, tesoura,
+            fade e visagismo masculino.
+          </p>
+
+          <div class="barber-rating">
+            ★★★★★
+            <span>4.9 · 312 avaliações</span>
+          </div>
+
+        </div>
+
+      </article>
+
+      <article class="barber-card reveal">
+
+        <div class="barber-photo">
+
+          <span class="barber-status">
+            ● Disponível
+          </span>
+
+          👨🏾
+
+        </div>
+
+        <div class="barber-info">
+
+          <h3 class="barber-name">
+            Diego Santos
+          </h3>
+
+          <div class="barber-role">
+            Fade Specialist
+          </div>
+
+          <p class="barber-bio">
+            Especialista em degradê, cortes modernos,
+            textura e navalhado.
+          </p>
+
+          <div class="barber-rating">
+            ★★★★★
+            <span>4.8 · 187 avaliações</span>
+          </div>
+
+        </div>
+
+      </article>
+
+      <article class="barber-card reveal">
+
+        <div class="barber-photo">
+
+          <span class="barber-status">
+            ● Disponível
+          </span>
+
+          👨🏻‍🦳
+
+        </div>
+
+        <div class="barber-info">
+
+          <h3 class="barber-name">
+            Marcos Ferreira
+          </h3>
+
+          <div class="barber-role">
+            Beard Master
+          </div>
+
+          <p class="barber-bio">
+            Especialista em barba, navalha quente,
+            bigode e tratamentos masculinos.
+          </p>
+
+          <div class="barber-rating">
+            ★★★★★
+            <span>5.0 · 98 avaliações</span>
+          </div>
+
+        </div>
+
+      </article>
+
+      <article class="barber-card reveal">
+
+        <div class="barber-photo">
+
+          <span class="barber-status">
+            ● Disponível
+          </span>
+
+          👩🏻‍🦱
+
+        </div>
+
+        <div class="barber-info">
+
+          <h3 class="barber-name">
+            Camila Rocha
+          </h3>
+
+          <div class="barber-role">
+            Color Specialist
+          </div>
+
+          <p class="barber-bio">
+            Especialista em colorimetria, luzes,
+            tratamentos e design.
+          </p>
+
+          <div class="barber-rating">
+            ★★★★★
+            <span>4.9 · 144 avaliações</span>
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     GALERIA
+======================================================= -->
+
+<section class="gallery" id="galeria">
+
+  <div class="container">
+
+    <div class="section-heading reveal">
+
+      <span class="section-kicker">
+        ✦ Nosso trabalho
+      </span>
+
+      <h2 class="section-title">
+        GALERIA
+      </h2>
+
+      <p class="section-description">
+        Alguns estilos criados pela equipe BarberKing.
+      </p>
+
+    </div>
+
+    <div class="gallery-grid">
+
+      <div class="gallery-item reveal">
+        ✂️
+        <span class="gallery-label">
+          Corte clássico
+        </span>
+      </div>
+
+      <div class="gallery-item reveal">
+        🪒
+        <span class="gallery-label">
+          Barba premium
+        </span>
+      </div>
+
+      <div class="gallery-item reveal">
+        💈
+        <span class="gallery-label">
+          Ambiente
+        </span>
+      </div>
+
+      <div class="gallery-item reveal">
+        👑
+        <span class="gallery-label">
+          Combo King
+        </span>
+      </div>
+
+      <div class="gallery-item reveal">
+        💇
+        <span class="gallery-label">
+          Fade
+        </span>
+      </div>
+
+      <div class="gallery-item reveal">
+        🔥
+        <span class="gallery-label">
+          Estilo moderno
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     LOJA
+======================================================= -->
+
+<section class="shop" id="loja">
+
+  <div class="container">
+
+    <div class="section-heading reveal">
+
+      <span class="section-kicker">
+        ✦ BarberKing Store
+      </span>
+
+      <h2 class="section-title">
+        PRODUTOS PREMIUM
+      </h2>
+
+      <p class="section-description">
+        Continue cuidando do seu estilo em casa.
+      </p>
+
+    </div>
+
+    <div class="shop-toolbar">
+
+      <div class="filters">
+
+        <button
+          class="filter active"
+          onclick="filterProducts('todos', this)"
+        >
+          Todos
+        </button>
+
+        <button
+          class="filter"
+          onclick="filterProducts('cabelo', this)"
+        >
+          Cabelo
+        </button>
+
+        <button
+          class="filter"
+          onclick="filterProducts('barba', this)"
+        >
+          Barba
+        </button>
+
+        <button
+          class="filter"
+          onclick="filterProducts('cuidado', this)"
+        >
+          Cuidado
+        </button>
+
+        <button
+          class="filter"
+          onclick="filterProducts('kit', this)"
+        >
+          Kits
+        </button>
+
+      </div>
+
+      <div class="search-box">
+
+        <span>🔎</span>
+
+        <input
+          type="search"
+          id="productSearch"
+          placeholder="Buscar produto..."
+          oninput="searchProducts()"
+        >
+
+      </div>
+
+    </div>
+
+    <div
+      class="product-grid"
+      id="productGrid"
+    ></div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     AVALIAÇÕES
+======================================================= -->
+
+<section class="testimonials" id="avaliacoes">
+
+  <div class="container">
+
+    <div class="section-heading reveal">
+
+      <span class="section-kicker">
+        ✦ Clientes reais
+      </span>
+
+      <h2 class="section-title">
+        QUEM VIVEU, APROVOU
+      </h2>
+
+    </div>
+
+    <div class="testimonial-grid">
+
+      <article class="testimonial reveal">
+
+        <div class="quote">“</div>
+
+        <div class="stars">
+          ★★★★★
+        </div>
+
+        <p class="testimonial-text">
+          Melhor barbearia que já frequentei. O atendimento
+          é excelente e o Ricardo realmente entende o que
+          combina com cada pessoa.
+        </p>
+
+        <div class="author">
+
+          <div class="author-avatar">
+            PV
+          </div>
+
+          <div>
+            <div class="author-name">
+              Pedro Vieira
+            </div>
+
+            <div class="author-meta">
+              Cliente há 4 anos
+            </div>
+          </div>
+
+        </div>
+
+      </article>
+
+      <article class="testimonial reveal">
+
+        <div class="quote">“</div>
+
+        <div class="stars">
+          ★★★★★
+        </div>
+
+        <p class="testimonial-text">
+          A barba do Marcos fica impecável. O ambiente
+          é muito bonito e o serviço é realmente premium.
+        </p>
+
+        <div class="author">
+
+          <div class="author-avatar">
+            FL
+          </div>
+
+          <div>
+            <div class="author-name">
+              Felipe Lima
+            </div>
+
+            <div class="author-meta">
+              Cliente há 2 anos
+            </div>
+          </div>
+
+        </div>
+
+      </article>
+
+      <article class="testimonial reveal">
+
+        <div class="quote">“</div>
+
+        <div class="stars">
+          ★★★★★
+        </div>
+
+        <p class="testimonial-text">
+          Fiz coloração e tratamento com a Camila.
+          Resultado muito acima do que eu esperava.
+          Recomendo demais.
+        </p>
+
+        <div class="author">
+
+          <div class="author-avatar">
+            RM
+          </div>
+
+          <div>
+            <div class="author-name">
+              Roberto Mendes
+            </div>
+
+            <div class="author-meta">
+              Cliente há 1 ano
+            </div>
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     FIDELIDADE
+======================================================= -->
+
+<section class="loyalty">
+
+  <div class="container">
+
+    <div class="loyalty-content reveal">
+
+      <div class="crown">
+        👑
+      </div>
+
+      <span class="section-kicker">
+        ✦ Programa de fidelidade
+      </span>
+
+      <h2 class="section-title">
+        SEJA UM KING
+      </h2>
+
+      <p class="section-description">
+        Quanto mais você visita, mais benefícios desbloqueia.
+      </p>
+
+      <div class="loyalty-cards">
+
+        <div class="loyalty-card">
+          <div class="loyalty-number">
+            5ª
+          </div>
+
+          <p>
+            visita com 10% de desconto
+          </p>
+        </div>
+
+        <div class="loyalty-card">
+          <div class="loyalty-number">
+            10ª
+          </div>
+
+          <p>
+            barba grátis
+          </p>
+        </div>
+
+        <div class="loyalty-card">
+          <div class="loyalty-number">
+            VIP
+          </div>
+
+          <p>
+            prioridade no agendamento
+          </p>
+        </div>
+
+      </div>
+
+      <button
+        class="btn btn-primary"
+        onclick="openAccount()"
+      >
+        ✦ Entrar para o programa
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     FAQ
+======================================================= -->
+
+<section class="faq">
+
+  <div class="container">
+
+    <div class="section-heading reveal">
+
+      <span class="section-kicker">
+        ✦ Dúvidas
+      </span>
+
+      <h2 class="section-title">
+        PERGUNTAS FREQUENTES
+      </h2>
+
+    </div>
+
+    <div class="faq-list">
+
+      <div class="faq-item">
+
+        <button
+          class="faq-question"
+          onclick="toggleFaq(this)"
+        >
+          Posso escolher meu barbeiro?
+          <span>+</span>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            Sim. Durante o agendamento você pode escolher
+            o profissional de sua preferência ou selecionar
+            "sem preferência".
+          </p>
+        </div>
+
+      </div>
+
+      <div class="faq-item">
+
+        <button
+          class="faq-question"
+          onclick="toggleFaq(this)"
+        >
+          Preciso pagar antecipadamente?
+          <span>+</span>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            Não. O agendamento deste exemplo apenas reserva
+            seu horário. O pagamento pode ser realizado
+            presencialmente.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="faq-item">
+
+        <button
+          class="faq-question"
+          onclick="toggleFaq(this)"
+        >
+          Posso cancelar meu horário?
+          <span>+</span>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            Sim. Recomendamos avisar com antecedência para
+            que possamos disponibilizar o horário para outro
+            cliente.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="faq-item">
+
+        <button
+          class="faq-question"
+          onclick="toggleFaq(this)"
+        >
+          Existe estacionamento?
+          <span>+</span>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            Há opções de estacionamento nas proximidades.
+            Substitua esta informação pelos dados reais
+            da sua unidade.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="faq-item">
+
+        <button
+          class="faq-question"
+          onclick="toggleFaq(this)"
+        >
+          Vocês atendem sem agendamento?
+          <span>+</span>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            O atendimento sem agendamento pode depender
+            da disponibilidade. Para garantir seu horário,
+            recomendamos utilizar o sistema de reserva.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     AGENDAMENTO
+======================================================= -->
+
+<section class="booking" id="agendamento">
+
+  <div class="container">
+
+    <div class="booking-grid">
+
+      <div class="booking-info reveal">
+
+        <span class="section-kicker">
+          ✦ Reserva online
+        </span>
+
+        <h2 class="section-title">
+          SEU HORÁRIO,<br>
+          SEU MOMENTO.
+        </h2>
+
+        <p class="booking-info-text">
+          Escolha o serviço, profissional, data e horário.
+          Depois você poderá enviar o resumo diretamente
+          pelo WhatsApp da barbearia.
+        </p>
+
+        <div class="hours">
+
+          <div class="hours-row">
+            <span>Segunda a Sexta</span>
+            <span>09:00 — 20:00</span>
+          </div>
+
+          <div class="hours-row">
+            <span>Sábado</span>
+            <span>08:00 — 18:00</span>
+          </div>
+
+          <div class="hours-row">
+            <span>Domingo</span>
+            <span>10:00 — 15:00</span>
+          </div>
+
+          <div class="hours-row">
+            <span>Feriados</span>
+            <span>Consultar</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="booking-box reveal">
+
+        <div
+          id="bookingFormContainer"
+        >
+
+          <h3 class="booking-title">
+            AGENDAR HORÁRIO
+          </h3>
+
+          <form id="bookingForm">
+
+            <div class="form-grid">
+
+              <div class="form-group">
+
+                <label>
+                  Nome <span class="required">*</span>
+                </label>
+
+                <input
+                  id="bookingName"
+                  type="text"
+                  placeholder="Seu nome completo"
+                  required
+                >
+
+              </div>
+
+              <div class="form-group">
+
+                <label>
+                  WhatsApp <span class="required">*</span>
+                </label>
+
+                <input
+                  id="bookingPhone"
+                  type="tel"
+                  placeholder="(41) 99999-9999"
+                  required
+                >
+
+              </div>
+
+              <div class="form-group full">
+
+                <label>
+                  Serviço <span class="required">*</span>
+                </label>
+
+                <select
+                  id="bookingService"
+                  required
+                >
+
+                  <option value="">
+                    Selecione um serviço
+                  </option>
+
+                  <option
+                    value="Corte Clássico|45|30"
+                  >
+                    Corte Clássico — R$ 45
+                  </option>
+
+                  <option
+                    value="Barba Completa|40|25"
+                  >
+                    Barba Completa — R$ 40
+                  </option>
+
+                  <option
+                    value="Combo King|110|80"
+                  >
+                    Combo King — R$ 110
+                  </option>
+
+                  <option
+                    value="Hidratação|55|35"
+                  >
+                    Hidratação — R$ 55
+                  </option>
+
+                  <option
+                    value="Coloração|120|90"
+                  >
+                    Coloração — R$ 120
+                  </option>
+
+                  <option
+                    value="Sobrancelha|25|15"
+                  >
+                    Sobrancelha — R$ 25
+                  </option>
+
+                </select>
+
+              </div>
+
+              <div class="form-group">
+
+                <label>
+                  Barbeiro
+                </label>
+
+                <select id="bookingBarber">
+
+                  <option>
+                    Sem preferência
+                  </option>
+
+                  <option>
+                    Ricardo Oliveira
+                  </option>
+
+                  <option>
+                    Diego Santos
+                  </option>
+
+                  <option>
+                    Marcos Ferreira
+                  </option>
+
+                  <option>
+                    Camila Rocha
+                  </option>
+
+                </select>
+
+              </div>
+
+              <div class="form-group">
+
+                <label>
+                  Data <span class="required">*</span>
+                </label>
+
+                <input
+                  id="bookingDate"
+                  type="date"
+                  required
+                >
+
+              </div>
+
+              <div class="form-group">
+
+                <label>
+                  Horário <span class="required">*</span>
+                </label>
+
+                <select
+                  id="bookingTime"
+                  required
+                >
+
+                  <option value="">
+                    Escolha uma data primeiro
+                  </option>
+
+                </select>
+
+              </div>
+
+              <div class="form-group full">
+
+                <label>
+                  Observações
+                </label>
+
+                <textarea
+                  id="bookingNotes"
+                  placeholder="Ex.: quero manter o comprimento..."
+                ></textarea>
+
+              </div>
+
+            </div>
+
+            <div class="booking-summary">
+
+              <div class="summary-title">
+                Resumo
+              </div>
+
+              <div class="summary-row">
+                <span>Serviço</span>
+                <strong id="summaryService">
+                  —
+                </strong>
+              </div>
+
+              <div class="summary-row">
+                <span>Profissional</span>
+                <strong id="summaryBarber">
+                  —
+                </strong>
+              </div>
+
+              <div class="summary-row">
+                <span>Data</span>
+                <strong id="summaryDate">
+                  —
+                </strong>
+              </div>
+
+              <div class="summary-row">
+                <span>Horário</span>
+                <strong id="summaryTime">
+                  —
+                </strong>
+              </div>
+
+              <div class="summary-row">
+                <span>Valor</span>
+                <strong
+                  id="summaryPrice"
+                  style="color:var(--gold)"
+                >
+                  —
+                </strong>
+              </div>
+
+            </div>
+
+            <button
+              type="submit"
+              class="booking-submit"
+            >
+              ✦ CONFIRMAR E ENVIAR PELO WHATSAPP
             </button>
-            <ul class="menu" id="nav-menu">
-                <div class="nav-indicator" id="indicator"></div>
-                <li><a href="#sobre" class="nav-link">Sobre</a></li>
-                <li><a href="#simulador" class="nav-link">Simulador</a></li>
-                <li><a href="#funciona" class="nav-link">Tecnologia</a></li>
-                <li><a href="#beneficios" class="nav-link">Benefícios</a></li>
-                <li><a href="#faq" class="nav-link">FAQ</a></li>
-            </ul>
-        </div>
-    </nav>
-    <section class="hero">
-        <div class="hero-box">
-            <small>Deep Learning • Automação • Próxima Era</small>
-            <h1>Inteligência<br><span class="txt-type" data-words='["Artificial", "Generativa", "Preditiva"]'></span></h1>
-            <p>A tecnologia que deixou de pertencer ao futuro para redefinir as regras e estruturas da sociedade contemporânea.</p>
-            <div class="buttons">
-                <a href="#sobre" class="btn primary">Iniciar Exploração</a>
-                <a href="#simulador" class="btn secondary">Testar Prompt</a>
-            </div>
-        </div>
-    </section>
-    <section id="sobre" class="reveal">
-        <p class="section-tag">// 01 . INTRODUÇÃO</p>
-        <h2>O Que é Inteligência Artificial?</h2>
-        <p class="lead">A Inteligência Artificial (IA) é um ecossistema da computação dedicado a criar algoritmos capazes de processar dados complexos, aprender comportamentos e automatizar decisões.</p>
-        
-        <div class="grid">
-            <div class="card">
-                <div class="card-icon">⚡</div>
-                <h3>Auto-Aprendizado</h3>
-                <p>Modelos matemáticos refinados por meio de loops contínuos de ingestão de dados e refinamento.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🧠</div>
-                <h3>Hiper-Velocidade</h3>
-                <p>Análise preditiva de petabytes em frações de segundos, viabilizando operações críticas.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🌐</div>
-                <h3>Ubiquidade Coletiva</h3>
-                <p>Integrada diretamente à infraestrutura global: logística, saúde, finanças e tráfego autônomo.</p>
-            </div>
-        </div>
-    </section>
-    <section id="simulador" class="reveal">
-        <p class="section-tag">// 02 . INTERATIVIDADE</p>
-        <h2 style="text-align: center;">Laboratório de Inferência Neural</h2>
-        <p class="lead" style="text-align: center; margin: 0 auto 40px auto;">Simule o envio de um comando para o núcleo da nossa inteligência artificial local.</p>
-        
-        <div class="simulator-box">
-            <div class="sim-input-group">
-                <input type="text" id="prompt-in" class="sim-input" placeholder="Ex: Crie um plano para automação de processos..." aria-label="Digite seu comando para a IA">
-                <button id="prompt-btn" class="sim-btn">Executar</button>
-            </div>
-            <div id="prompt-out" class="sim-output">Aguardando comando na fila de processamento...</div>
-        </div>
-    </section>
-    
-    <section id="funciona" class="reveal">
-        <p class="section-tag">// 03 . ESTRUTURA</p>
-        <h2>A Arquitetura por Trás da Tecnologia</h2>
-        <p class="lead">Sistemas baseados em redes neurais de múltiplas camadas ocultas computando padrões estatísticos complexos.</p>
-        
-        <div class="grid">
-            <div class="card">
-                <div class="card-icon">📊</div>
-                <h3>Machine Learning</h3>
-                <p>Mecanismos algorítmicos projetados para evolução autônoma sem programação explícita.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🔁</div>
-                <h3>Deep Learning</h3>
-                <p>Abstrações multicamadas que espelham conexões sinápticas para inferências avançadas.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">💬</div>
-                <h3>Modelos Transformers</h3>
-                <p>Redes neurais capazes de mapear e gerar textos e interações contextuais complexas.</p>
-            </div>
-        </div>
-    </section>
-    <section id="beneficios" class="reveal">
-        <p class="section-tag">// 04 . APLICAÇÕES</p>
-        <h2>Setores em Transformação Crítica</h2>
-        <p class="lead">Aplicações práticas solucionando grandes complexidades da civilização contemporânea.</p>
-        
-        <div class="grid">
-            <div class="card">
-                <div class="card-icon">🏥</div>
-                <h3>Medicina Preditiva</h3>
-                <p>Identificação precoce de anomalias celulares e desenvolvimento otimizado de novos fármacos.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🌱</div>
-                <h3>Biosfera & Clima</h3>
-                <p>Monitoramento via satélite em tempo real de variações biológicas e focos inflamatórios ecológicos.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🎨</div>
-                <h3>Mídias Sintéticas</h3>
-                <p>Sistemas generativos expandindo os limites e ferramentas do design e da criatividade digital.</p>
-            </div>
-        </div>
-    </section>
-    <section id="faq" class="reveal">
-        <p class="section-tag">// 05 . FAQ</p>
-        <h2>Perguntas Frequentes</h2>
-        <p class="lead">Esclarecimentos diretos sobre mitos, verdades da automação e privacidade.</p>
-        
-        <details>
-            <summary>A inteligência artificial irá substituir empregos?</summary>
-            <p style="color: var(--muted); margin-top:15px;">A IA redesenha o mercado. Funções repetitivas tendem à automação completa, abrindo espaço para novas engenharias de comando e supervisores de modelos de dados.</p>
-        </details>
-        <details>
-            <summary>Como funcionam os modelos generativos?</summary>
-            <p style="color: var(--muted); margin-top:15px;">Eles operam à base de predição estatística pura em larga escala, calculando qual o próximo caractere ou elemento visual mais provável de aparecer baseado no contexto de entrada.</p>
-        </details>
-        <details>
-            <summary>Como a segurança dos dados é treated nos sistemas de IA?</summary>
-            <p style="color: var(--muted); margin-top:15px;">Modelos de nível empresarial utilizam criptografia avançada de ponta a ponta e pipelines isolados (anonymized data rooms) para garantir conformidade com regras globais de privacidade, como a LGPD e o GDPR.</p>
-        </details>
-        <details>
-            <summary>Qual a diferença básica entre Inteligência Artificial e Automação simples?</summary>
-            <p style="color: var(--muted); margin-top:15px;">A automação simples segue regras fixas predefinidas (Se A acontecer, faça B). A IA analisa dados dinâmicos, identifica novos caminhos por conta própria e toma decisões preditivas sem precisar de regras manuais para cada cenário.</p>
-        </details>
-    </section>
-    <section class="divine-section reveal">
-        <p class="section-tag">// 06 . HORIZONTE DA CRIAÇÃO</p>
-        <h2>A Origem de Toda a Ordem</h2>
-        <p class="lead">Seja através das leis matemáticas da física, da engenharia biológica da natureza ou da fé, a busca humana pela inteligência reflete nosso vislumbre de um Arquiteto Supremo.</p>
-        <div class="divine-image-container">
-            <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&q=80&w=800" alt="Nebulosa Cósmica simbolizando a Criação Divina e o Olho do Universo">
-        </div>
-    </section>
-    <button id="topBtn" title="Voltar ao topo">↑</button>
-    
-    <footer>
-        <h3>IA // EVOLUTION</h3>
-        <p>Decodificando as novas fronteiras da automação digital e computação neural.</p>
-        <div class="social">
-            <span>🤖 Core Neural</span>
-            <span>🚀 Tech-Shift</span>
-            <span>💡 Deep Systems</span>
-        </div>
-        <p style="margin-top:40px; font-size:0.85rem;">© 2026 - Futuro Exponencial Integrado.</p>
-    </footer>
-    <script>
-        /* 1. SISTEMA DE PARTÍCULAS EM CANVAS */
-        const canvas = document.getElementById('particles-canvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+          </form>
+
+        </div>
+
+        <div
+          class="booking-success"
+          id="bookingSuccess"
+        >
+
+          <div class="booking-success-icon">
+            👑
+          </div>
+
+          <h3>
+            Reserva preparada!
+          </h3>
+
+          <p>
+            Seu WhatsApp será aberto com todas as
+            informações do agendamento preenchidas.
+          </p>
+
+          <br>
+
+          <button
+            class="btn btn-primary"
+            onclick="resetBooking()"
+          >
+            Fazer outro agendamento
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     LOCALIZAÇÃO
+======================================================= -->
+
+<section class="location" id="contato">
+
+  <div class="container">
+
+    <div class="section-heading reveal">
+
+      <span class="section-kicker">
+        ✦ Visite-nos
+      </span>
+
+      <h2 class="section-title">
+        ONDE ESTAMOS
+      </h2>
+
+      <p class="section-description">
+        No coração de Curitiba.
+      </p>
+
+    </div>
+
+    <div class="location-grid">
+
+      <div class="reveal">
+
+        <div class="contact-item">
+
+          <div class="contact-icon">
+            📍
+          </div>
+
+          <div>
+
+            <div class="contact-label">
+              Endereço
+            </div>
+
+            <div class="contact-value">
+              Rua das Flores, 1234 — Batel<br>
+              Curitiba — PR
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="contact-item">
+
+          <div class="contact-icon">
+            📱
+          </div>
+
+          <div>
+
+            <div class="contact-label">
+              WhatsApp
+            </div>
+
+            <div class="contact-value">
+              (41) 99999-8888
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="contact-item">
+
+          <div class="contact-icon">
+            ✉️
+          </div>
+
+          <div>
+
+            <div class="contact-label">
+              E-mail
+            </div>
+
+            <div class="contact-value">
+              contato@barberking.com.br
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="contact-item">
+
+          <div class="contact-icon">
+            🚗
+          </div>
+
+          <div>
+
+            <div class="contact-label">
+              Estacionamento
+            </div>
+
+            <div class="contact-value">
+              Estacionamentos próximos à unidade.
+            </div>
+
+          </div>
+
+        </div>
+
+        <a
+          class="btn btn-primary"
+          href="https://wa.me/5541999998888"
+          target="_blank"
+          rel="noopener"
+        >
+          💬 Falar no WhatsApp
+        </a>
+
+      </div>
+
+      <div class="map reveal">
+
+        <div class="map-pin">
+
+          <div class="map-pin-icon">
+            📍
+          </div>
+
+          <p>
+            BARBERKING
+          </p>
+
+          <small style="color:#777">
+            Batel · Curitiba · PR
+          </small>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     NEWSLETTER
+======================================================= -->
+
+<section class="newsletter">
+
+  <div class="container">
+
+    <div class="newsletter-grid">
+
+      <div>
+
+        <h2>
+          RECEBA NOVIDADES
+        </h2>
+
+        <p>
+          Promoções, novos serviços e dicas de estilo.
+        </p>
+
+      </div>
+
+      <form
+        class="newsletter-form"
+        id="newsletterForm"
+      >
+
+        <input
+          type="email"
+          id="newsletterEmail"
+          placeholder="Seu melhor e-mail"
+          required
+        >
+
+        <button type="submit">
+          Quero receber
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =======================================================
+     FOOTER
+======================================================= -->
+
+<footer>
+
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+
+        <a href="#home" class="logo">
+          BARBER<span>KING</span>
+        </a>
+
+        <p>
+          Estilo, tradição e atendimento premium.
+          Uma experiência de barbearia pensada
+          para quem não abre mão dos detalhes.
+        </p>
+
+        <div class="socials">
+
+          <a
+            href="#"
+            class="social"
+            aria-label="Instagram"
+          >
+            ◎
+          </a>
+
+          <a
+            href="#"
+            class="social"
+            aria-label="Facebook"
+          >
+            f
+          </a>
+
+          <a
+            href="#"
+            class="social"
+            aria-label="TikTok"
+          >
+            ♪
+          </a>
+
+          <a
+            href="#"
+            class="social"
+            aria-label="YouTube"
+          >
+            ▶
+          </a>
+
+        </div>
+
+      </div>
+
+      <div>
+
+        <h4 class="footer-title">
+          NAVEGAÇÃO
+        </h4>
+
+        <ul class="footer-links">
+
+          <li>
+            <a href="#sobre">Sobre</a>
+          </li>
+
+          <li>
+            <a href="#servicos">Serviços</a>
+          </li>
+
+          <li>
+            <a href="#barbeiros">Barbeiros</a>
+          </li>
+
+          <li>
+            <a href="#galeria">Galeria</a>
+          </li>
+
+          <li>
+            <a href="#loja">Loja</a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <div>
+
+        <h4 class="footer-title">
+          SERVIÇOS
+        </h4>
+
+        <ul class="footer-links">
+
+          <li>
+            <a href="#servicos">Corte</a>
+          </li>
+
+          <li>
+            <a href="#servicos">Barba</a>
+          </li>
+
+          <li>
+            <a href="#servicos">Combo King</a>
+          </li>
+
+          <li>
+            <a href="#servicos">Coloração</a>
+          </li>
+
+          <li>
+            <a href="#servicos">Tratamentos</a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <div>
+
+        <h4 class="footer-title">
+          CONTATO
+        </h4>
+
+        <ul class="footer-links">
+
+          <li>
+            <a href="tel:+5541999998888">
+              (41) 99999-8888
+            </a>
+          </li>
+
+          <li>
+            <a href="mailto:contato@barberking.com.br">
+              contato@barberking.com.br
+            </a>
+          </li>
+
+          <li>
+            <a href="#contato">
+              Batel — Curitiba
+            </a>
+          </li>
+
+          <li>
+            <a href="#agendamento">
+              Agendar horário
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+      <span>
+        © <span id="currentYear"></span>
+        BarberKing. Todos os direitos reservados.
+      </span>
+
+      <span>
+        Feito com ✂️ em Curitiba
+      </span>
+
+    </div>
+
+  </div>
+
+</footer>
+
+<!-- =======================================================
+     OVERLAY
+======================================================= -->
+
+<div
+  class="overlay"
+  id="overlay"
+  onclick="closeAllPanels()"
+></div>
+
+<!-- =======================================================
+     CART DRAWER
+======================================================= -->
+
+<aside
+  class="cart-drawer"
+  id="cartDrawer"
+>
+
+  <div class="cart-header">
+
+    <span class="cart-title">
+      CARRINHO
+    </span>
+
+    <button
+      class="close-btn"
+      onclick="closeCart()"
+    >
+      ✕
+    </button>
+
+  </div>
+
+  <div
+    class="cart-body"
+    id="cartBody"
+  ></div>
+
+  <div
+    class="cart-footer"
+    id="cartFooter"
+  ></div>
+
+</aside>
+
+<!-- =======================================================
+     ACCOUNT MODAL
+======================================================= -->
+
+<div
+  class="modal"
+  id="accountModal"
+  onclick="closeModalOutside(event, 'accountModal')"
+>
+
+  <div class="modal-box">
+
+    <button
+      class="modal-close"
+      onclick="closeAccount()"
+    >
+      ✕
+    </button>
+
+    <div class="modal-title">
+      BEM-VINDO
+    </div>
+
+    <div class="modal-subtitle">
+      Faça parte da família BarberKing.
+    </div>
+
+    <form id="accountForm">
+
+      <div class="form-group">
+
+        <label>
+          Nome
+        </label>
+
+        <input
+          id="accountName"
+          type="text"
+          placeholder="Seu nome"
+          required
+        >
+
+      </div>
+
+      <div class="form-group">
+
+        <label>
+          E-mail
+        </label>
+
+        <input
+          id="accountEmail"
+          type="email"
+          placeholder="seu@email.com"
+          required
+        >
+
+      </div>
+
+      <div class="form-group">
+
+        <label>
+          WhatsApp
+        </label>
+
+        <input
+          id="accountPhone"
+          type="tel"
+          placeholder="(41) 99999-9999"
+        >
+
+      </div>
+
+      <button
+        type="submit"
+        class="booking-submit"
+      >
+        ✦ SALVAR MEU PERFIL
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- =======================================================
+     CHECKOUT MODAL
+======================================================= -->
+
+<div
+  class="modal"
+  id="checkoutModal"
+  onclick="closeModalOutside(event, 'checkoutModal')"
+>
+
+  <div class="modal-box">
+
+    <button
+      class="modal-close"
+      onclick="closeCheckout()"
+    >
+      ✕
+    </button>
+
+    <div class="modal-title">
+      FINALIZAR PEDIDO
+    </div>
+
+    <div class="modal-subtitle">
+      Confira seu pedido antes de continuar.
+    </div>
+
+    <div
+      class="checkout-products"
+      id="checkoutProducts"
+    ></div>
+
+    <div class="form-group">
+
+      <label>
+        Nome
+      </label>
+
+      <input
+        id="checkoutName"
+        type="text"
+        placeholder="Seu nome"
+      >
+
+    </div>
+
+    <div class="form-group">
+
+      <label>
+        WhatsApp
+      </label>
+
+      <input
+        id="checkoutPhone"
+        type="tel"
+        placeholder="(41) 99999-9999"
+      >
+
+    </div>
+
+    <div class="form-group">
+
+      <label>
+        Forma de pagamento
+      </label>
+
+      <div class="payment-methods">
+
+        <button
+          class="payment-method active"
+          onclick="selectPayment(this)"
+          type="button"
+        >
+          💳 Cartão
+        </button>
+
+        <button
+          class="payment-method"
+          onclick="selectPayment(this)"
+          type="button"
+        >
+          💵 Dinheiro
+        </button>
+
+        <button
+          class="payment-method"
+          onclick="selectPayment(this)"
+          type="button"
+        >
+          📱 PIX
+        </button>
+
+      </div>
+
+    </div>
+
+    <button
+      class="checkout-button"
+      onclick="finishCheckout()"
+    >
+      ✦ ENVIAR PEDIDO PELO WHATSAPP
+    </button>
+
+  </div>
+
+</div>
+
+<!-- =======================================================
+     TOAST
+======================================================= -->
+
+<div
+  class="toast"
+  id="toast"
+></div>
+
+<!-- =======================================================
+     WHATSAPP
+======================================================= -->
+
+<a
+  href="https://wa.me/5541999998888"
+  target="_blank"
+  rel="noopener"
+  class="whatsapp"
+  aria-label="WhatsApp"
+>
+  💬
+</a>
+
+<!-- =======================================================
+     BACK TOP
+======================================================= -->
+
+<button
+  class="back-top"
+  id="backTop"
+  onclick="window.scrollTo({top:0,behavior:'smooth'})"
+>
+  ↑
+</button>
+
+<script>
+
+/* =========================================================
+   CONFIGURAÇÕES
+========================================================= */
+
+const CONFIG = {
+
+  whatsapp: "5541999998888",
+
+  freeShipping: 150,
+
+  shipping: 12,
+
+  coupon: {
+    code: "REI10",
+    discount: 0.10
+  }
+
+};
+
+
+/* =========================================================
+   PRODUTOS
+========================================================= */
+
+const products = [
+
+  {
+    id: 1,
+    name: "Pomada Modeladora",
+    category: "cabelo",
+    price: 48,
+    emoji: "🍯",
+    badge: "",
+    description:
+      "Fixação forte e brilho discreto para estilos clássicos."
+  },
+
+  {
+    id: 2,
+    name: "Óleo para Barba",
+    category: "barba",
+    price: 62,
+    emoji: "💧",
+    badge: "NOVO",
+    description:
+      "Óleo nutritivo com acabamento leve e perfume sofisticado."
+  },
+
+  {
+    id: 3,
+    name: "Shampoo Premium",
+    category: "cabelo",
+    price: 38,
+    emoji: "🧴",
+    badge: "",
+    description:
+      "Limpeza suave para uso diário."
+  },
+
+  {
+    id: 4,
+    name: "Balm para Barba",
+    category: "barba",
+    price: 55,
+    emoji: "🧿",
+    badge: "",
+    description:
+      "Hidrata, condiciona e ajuda na modelagem."
+  },
+
+  {
+    id: 5,
+    name: "Kit Barbeiro Pro",
+    category: "kit",
+    price: 189,
+    emoji: "💼",
+    badge: "OFERTA",
+    description:
+      "Kit completo para cuidados masculinos."
+  },
+
+  {
+    id: 6,
+    name: "Cera Matte",
+    category: "cabelo",
+    price: 45,
+    emoji: "⬛",
+    badge: "",
+    description:
+      "Textura natural sem excesso de brilho."
+  },
+
+  {
+    id: 7,
+    name: "Kit Barba & Cuidado",
+    category: "kit",
+    price: 145,
+    emoji: "🎁",
+    badge: "KIT",
+    description:
+      "Óleo, balm, shampoo e necessaire."
+  },
+
+  {
+    id: 8,
+    name: "Hidratante Facial",
+    category: "cuidado",
+    price: 72,
+    emoji: "✨",
+    badge: "",
+    description:
+      "Hidratação facial para rotina masculina."
+  },
+
+  {
+    id: 9,
+    name: "Pente Profissional",
+    category: "cuidado",
+    price: 29,
+    emoji: "🪮",
+    badge: "",
+    description:
+      "Pente resistente para finalização."
+  },
+
+  {
+    id: 10,
+    name: "Shampoo para Barba",
+    category: "barba",
+    price: 42,
+    emoji: "🧼",
+    badge: "",
+    description:
+      "Limpeza suave específica para barba."
+  },
+
+  {
+    id: 11,
+    name: "Kit King",
+    category: "kit",
+    price: 219,
+    emoji: "👑",
+    badge: "VIP",
+    description:
+      "O kit completo da experiência BarberKing."
+  },
+
+  {
+    id: 12,
+    name: "Leave-in Masculino",
+    category: "cabelo",
+    price: 52,
+    emoji: "💈",
+    badge: "",
+    description:
+      "Finalização leve e controle diário."
+  }
+
+];
+
+
+/* =========================================================
+   ESTADO
+========================================================= */
+
+let cart =
+  JSON.parse(
+    localStorage.getItem("barberking_cart")
+  ) || [];
+
+let favorites =
+  JSON.parse(
+    localStorage.getItem("barberking_favorites")
+  ) || [];
+
+let activeCategory = "todos";
+
+let couponApplied = false;
+
+
+/* =========================================================
+   LOADER
+========================================================= */
+
+window.addEventListener("load", () => {
+
+  setTimeout(() => {
+
+    document
+      .getElementById("loader")
+      .classList
+      .add("hide");
+
+  }, 700);
+
+});
+
+
+/* =========================================================
+   ANO
+========================================================= */
+
+document.getElementById("currentYear").textContent =
+  new Date().getFullYear();
+
+
+/* =========================================================
+   NAVBAR
+========================================================= */
+
+window.addEventListener("scroll", () => {
+
+  const navbar =
+    document.getElementById("navbar");
+
+  const backTop =
+    document.getElementById("backTop");
+
+  if (window.scrollY > 80) {
+
+    navbar.classList.add("scrolled");
+
+    backTop.classList.add("show");
+
+  } else {
+
+    navbar.classList.remove("scrolled");
+
+    backTop.classList.remove("show");
+
+  }
+
+});
+
+
+/* =========================================================
+   MENU MOBILE
+========================================================= */
+
+function toggleMobileMenu() {
+
+  document
+    .getElementById("navMenu")
+    .classList
+    .toggle("open");
+
+}
+
+
+document
+  .querySelectorAll(".nav-menu a")
+  .forEach(link => {
+
+    link.addEventListener("click", () => {
+
+      document
+        .getElementById("navMenu")
+        .classList
+        .remove("open");
+
+    });
+
+  });
+
+
+/* =========================================================
+   REVEAL
+========================================================= */
+
+const observer =
+  new IntersectionObserver(
+    entries => {
+
+      entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+          entry.target
+            .classList
+            .add("visible");
+
         }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
 
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 1.5 + 0.5;
-                this.speedX = Math.random() * 0.2 - 0.1;
-                this.speedY = Math.random() * -0.3 - 0.1;
-                // Cores modificadas para Azul e Verde Neon no Canvas
-                this.color = Math.random() > 0.5 ? 'rgba(0, 255, 102, 0.2)' : 'rgba(0, 229, 255, 0.2)';
+      });
+
+    },
+    {
+      threshold: .12
+    }
+  );
+
+
+document
+  .querySelectorAll(".reveal")
+  .forEach(el => observer.observe(el));
+
+
+/* =========================================================
+   CONTADORES
+========================================================= */
+
+let countersStarted = false;
+
+const counterObserver =
+  new IntersectionObserver(
+    entries => {
+
+      if (
+        entries[0].isIntersecting &&
+        !countersStarted
+      ) {
+
+        countersStarted = true;
+
+        document
+          .querySelectorAll("[data-counter]")
+          .forEach(counter => {
+
+            const target =
+              parseFloat(
+                counter.dataset.counter
+              );
+
+            const duration = 1500;
+
+            const start = performance.now();
+
+            function update(time) {
+
+              const progress =
+                Math.min(
+                  (time - start) / duration,
+                  1
+                );
+
+              const value =
+                target * progress;
+
+              if (target < 10) {
+
+                counter.textContent =
+                  value.toFixed(1);
+
+              } else {
+
+                counter.textContent =
+                  Math.floor(value)
+                    .toLocaleString("pt-BR") + "+";
+
+              }
+
+              if (progress < 1) {
+
+                requestAnimationFrame(update);
+
+              }
+
             }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if (this.y < 0) {
-                    this.y = canvas.height;
-                    this.x = Math.random() * canvas.width;
-                }
+
+            requestAnimationFrame(update);
+
+          });
+
+      }
+
+    }
+  );
+
+
+counterObserver.observe(
+  document.querySelector(".hero-stats")
+);
+
+
+/* =========================================================
+   FORMATAÇÃO DE DINHEIRO
+========================================================= */
+
+function money(value) {
+
+  return value.toLocaleString(
+    "pt-BR",
+    {
+      style: "currency",
+      currency: "BRL"
+    }
+  );
+
+}
+
+
+/* =========================================================
+   LOJA
+========================================================= */
+
+function renderProducts() {
+
+  const grid =
+    document.getElementById("productGrid");
+
+  const search =
+    document
+      .getElementById("productSearch")
+      .value
+      .toLowerCase()
+      .trim();
+
+  let filtered =
+    products.filter(product => {
+
+      const categoryMatch =
+        activeCategory === "todos" ||
+        product.category === activeCategory;
+
+      const searchMatch =
+        product.name
+          .toLowerCase()
+          .includes(search) ||
+        product.description
+          .toLowerCase()
+          .includes(search);
+
+      return categoryMatch && searchMatch;
+
+    });
+
+
+  if (!filtered.length) {
+
+    grid.innerHTML = `
+      <div style="
+        grid-column:1/-1;
+        text-align:center;
+        padding:70px 20px;
+        color:#777;
+      ">
+        <div style="font-size:3rem;">🔎</div>
+        <p>Nenhum produto encontrado.</p>
+      </div>
+    `;
+
+    return;
+
+  }
+
+
+  grid.innerHTML =
+    filtered.map(product => {
+
+      const isFavorite =
+        favorites.includes(product.id);
+
+      return `
+
+        <article class="product-card">
+
+          <div class="product-image">
+
+            ${
+              product.badge
+              ? `<span class="product-badge">
+                   ${product.badge}
+                 </span>`
+              : ""
             }
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
+
+            <button
+              class="favorite ${
+                isFavorite ? "active" : ""
+              }"
+              onclick="toggleFavorite(${product.id})"
+              aria-label="Favoritar"
+            >
+              ${isFavorite ? "♥" : "♡"}
+            </button>
+
+            ${product.emoji}
+
+          </div>
+
+          <div class="product-info">
+
+            <div class="product-category">
+              ${product.category}
+            </div>
+
+            <h3 class="product-name">
+              ${product.name}
+            </h3>
+
+            <p class="product-desc">
+              ${product.description}
+            </p>
+
+            <div class="product-footer">
+
+              <div class="product-price">
+                ${money(product.price)}
+              </div>
+
+              <button
+                class="add-cart"
+                onclick="addToCart(${product.id})"
+              >
+                + Adicionar
+              </button>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      `;
+
+    }).join("");
+
+}
+
+
+function filterProducts(category, button) {
+
+  activeCategory = category;
+
+  document
+    .querySelectorAll(".filter")
+    .forEach(btn =>
+      btn.classList.remove("active")
+    );
+
+  button.classList.add("active");
+
+  renderProducts();
+
+}
+
+
+function searchProducts() {
+
+  renderProducts();
+
+}
+
+
+/* =========================================================
+   FAVORITOS
+========================================================= */
+
+function toggleFavorite(id) {
+
+  if (favorites.includes(id)) {
+
+    favorites =
+      favorites.filter(
+        favorite => favorite !== id
+      );
+
+    showToast("Removido dos favoritos.");
+
+  } else {
+
+    favorites.push(id);
+
+    showToast("Produto salvo nos favoritos ♥");
+
+  }
+
+  localStorage.setItem(
+    "barberking_favorites",
+    JSON.stringify(favorites)
+  );
+
+  renderProducts();
+
+}
+
+
+/* =========================================================
+   CARRINHO
+========================================================= */
+
+function saveCart() {
+
+  localStorage.setItem(
+    "barberking_cart",
+    JSON.stringify(cart)
+  );
+
+}
+
+
+function addToCart(id) {
+
+  const product =
+    products.find(
+      product => product.id === id
+    );
+
+  if (!product) return;
+
+  const existing =
+    cart.find(
+      item => item.id === id
+    );
+
+  if (existing) {
+
+    existing.qty++;
+
+  } else {
+
+    cart.push({
+      ...product,
+      qty: 1
+    });
+
+  }
+
+  saveCart();
+
+  updateCart();
+
+  showToast(
+    `${product.name} foi adicionado ao carrinho.`
+  );
+
+}
+
+
+function changeQty(id, amount) {
+
+  const item =
+    cart.find(
+      product => product.id === id
+    );
+
+  if (!item) return;
+
+  item.qty += amount;
+
+  if (item.qty <= 0) {
+
+    cart =
+      cart.filter(
+        product => product.id !== id
+      );
+
+  }
+
+  saveCart();
+
+  updateCart();
+
+}
+
+
+function removeItem(id) {
+
+  cart =
+    cart.filter(
+      item => item.id !== id
+    );
+
+  saveCart();
+
+  updateCart();
+
+}
+
+
+function cartTotals() {
+
+  const subtotal =
+    cart.reduce(
+      (total, item) =>
+        total + item.price * item.qty,
+      0
+    );
+
+  const discount =
+    couponApplied
+      ? subtotal * CONFIG.coupon.discount
+      : 0;
+
+  const afterDiscount =
+    subtotal - discount;
+
+  const shipping =
+    afterDiscount === 0
+      ? 0
+      : afterDiscount >= CONFIG.freeShipping
+        ? 0
+        : CONFIG.shipping;
+
+  const total =
+    afterDiscount + shipping;
+
+  return {
+    subtotal,
+    discount,
+    shipping,
+    total
+  };
+
+}
+
+
+function updateCart() {
+
+  const count =
+    cart.reduce(
+      (sum, item) =>
+        sum + item.qty,
+      0
+    );
+
+  document.getElementById(
+    "cartCount"
+  ).textContent = count;
+
+
+  const body =
+    document.getElementById("cartBody");
+
+  const footer =
+    document.getElementById("cartFooter");
+
+
+  if (!cart.length) {
+
+    body.innerHTML = `
+
+      <div class="empty-cart">
+
+        <span class="empty-cart-icon">
+          🛒
+        </span>
+
+        <p>
+          Seu carrinho está vazio.
+        </p>
+
+        <br>
+
+        <button
+          class="btn btn-primary"
+          onclick="closeCart();document.getElementById('loja').scrollIntoView({behavior:'smooth'})"
+        >
+          Ver produtos
+        </button>
+
+      </div>
+
+    `;
+
+    footer.innerHTML = "";
+
+    return;
+
+  }
+
+
+  body.innerHTML =
+    cart.map(item => `
+
+      <div class="cart-item">
+
+        <div class="cart-item-image">
+          ${item.emoji}
+        </div>
+
+        <div>
+
+          <div class="cart-item-name">
+            ${item.name}
+          </div>
+
+          <div class="cart-item-price">
+            ${money(item.price * item.qty)}
+          </div>
+
+          <div class="qty">
+
+            <button
+              onclick="changeQty(${item.id}, -1)"
+            >
+              −
+            </button>
+
+            <span>
+              ${item.qty}
+            </span>
+
+            <button
+              onclick="changeQty(${item.id}, 1)"
+            >
+              +
+            </button>
+
+          </div>
+
+        </div>
+
+        <button
+          class="remove-item"
+          onclick="removeItem(${item.id})"
+          aria-label="Remover"
+        >
+          ✕
+        </button>
+
+      </div>
+
+    `).join("");
+
+
+  const totals = cartTotals();
+
+  const remaining =
+    Math.max(
+      CONFIG.freeShipping -
+      (totals.subtotal - totals.discount),
+      0
+    );
+
+  const progress =
+    Math.min(
+      ((totals.subtotal - totals.discount) /
+        CONFIG.freeShipping) * 100,
+      100
+    );
+
+
+  footer.innerHTML = `
+
+    ${
+      remaining > 0
+      ? `
+        <div class="free-shipping">
+
+          Faltam
+          <strong>
+            ${money(remaining)}
+          </strong>
+          para ganhar frete grátis.
+
+          <div class="progress">
+            <div
+              class="progress-bar"
+              style="width:${progress}%"
+            ></div>
+          </div>
+
+        </div>
+      `
+      : `
+        <div class="free-shipping">
+          🎉 Você ganhou frete grátis!
+        </div>
+      `
+    }
+
+    <div class="coupon">
+
+      <input
+        id="couponInput"
+        placeholder="Cupom de desconto"
+      >
+
+      <button onclick="applyCoupon()">
+        Aplicar
+      </button>
+
+    </div>
+
+    ${
+      couponApplied
+      ? `
+        <div
+          style="
+            color:#35b875;
+            font-size:.65rem;
+            margin-bottom:10px;
+          "
+        >
+          ✓ Cupom REI10 aplicado.
+        </div>
+      `
+      : ""
+    }
+
+    <div class="cart-row">
+      <span>Subtotal</span>
+      <strong>${money(totals.subtotal)}</strong>
+    </div>
+
+    ${
+      totals.discount > 0
+      ? `
+        <div
+          class="cart-row"
+          style="color:#35b875"
+        >
+          <span>Desconto</span>
+          <strong>
+            - ${money(totals.discount)}
+          </strong>
+        </div>
+      `
+      : ""
+    }
+
+    <div class="cart-row">
+      <span>Frete</span>
+      <strong>
+        ${
+          totals.shipping === 0
+          ? "Grátis"
+          : money(totals.shipping)
         }
+      </strong>
+    </div>
 
-        function initParticles() {
-            particles = [];
-            for (let i = 0; i < 60; i++) {
-                particles.push(new Particle());
-            }
-        }
-        initParticles();
+    <div class="cart-row">
 
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
-            requestAnimationFrame(animateParticles);
-        }
-        animateParticles();
+      <span>
+        Total
+      </span>
 
+      <strong class="cart-total">
+        ${money(totals.total)}
+      </strong>
 
-        /* 2. EFEITO TYPEWRITER */
-        class TypeWriter {
-            constructor(txtElement, words, wait = 3000) {
-                this.txtElement = txtElement;
-                this.words = words;
-                this.txt = '';
-                this.wordIndex = 0;
-                this.wait = parseInt(wait, 10);
-                this.type();
-                this.isDeleting = false;
-            }
-            type() {
-                const current = this.wordIndex % this.words.length;
-                const fullTxt = this.words[current];
+    </div>
 
-                if(this.isDeleting) {
-                    this.txt = fullTxt.substring(0, this.txt.length - 1);
-                } else {
-                    this.txt = fullTxt.substring(0, this.txt.length + 1);
-                }
+    <button
+      class="checkout-button"
+      onclick="openCheckout()"
+    >
+      ✦ FINALIZAR PEDIDO
+    </button>
 
-                this.txtElement.innerHTML = `<span class="txt">${this.txt}</span>`;
-                let typeSpeed = 100;
+  `;
 
-                if(this.isDeleting) { typeSpeed /= 2; }
-
-                if(!this.isDeleting && this.txt === fullTxt) {
-                    typeSpeed = this.wait;
-                    this.isDeleting = true;
-                } else if(this.isDeleting && this.txt === '') {
-                    this.isDeleting = false;
-                    this.wordIndex++;
-                    typeSpeed = 400;
-                }
-
-                setTimeout(() => this.type(), typeSpeed);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const txtElement = document.querySelector('.txt-type');
-            const words = JSON.parse(txtElement.getAttribute('data-words'));
-            new TypeWriter(txtElement, words, 2500);
-        });
+}
 
 
-        /* 3. SIMULADOR INTERATIVO DE PROMPT */
-        const promptIn = document.getElementById('prompt-in');
-        const promptBtn = document.getElementById('prompt-btn');
-        const promptOut = document.getElementById('prompt-out');
+function applyCoupon() {
 
-        promptBtn.addEventListener('click', () => {
-            const text = promptIn.value.trim();
-            if(!text) {
-                promptOut.innerText = "Por favor, insira um comando válido na linha de entrada.";
-                return;
-            }
-            promptOut.innerHTML = "<span style='color: var(--primary);'>[Processando inferência neural...]</span>";
-            
-            setTimeout(() => {
-                promptOut.innerHTML = `<strong>Resposta do Núcleo:</strong> Comando analisado com sucesso. O parâmetro "${text}" foi integrado ao pipeline simulado e processou 4.2 petabytes de dados fictícios.`;
-            }, 1200);
-        });
+  const input =
+    document.getElementById("couponInput");
 
+  if (!input) return;
 
-        /* 4. ANIMAÇÕES NO SCROLL */
-        const revealElements = document.querySelectorAll('.reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if(entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
-            });
-        }, { threshold: 0.1 });
+  const code =
+    input.value
+      .trim()
+      .toUpperCase();
 
-        revealElements.forEach(el => observer.observe(el));
+  if (code === CONFIG.coupon.code) {
 
+    couponApplied = true;
 
-        /* 5. MENU INTERATIVO (SCROLL SPY, INDICATOR & PROGRESS) */
-        const indicator = document.getElementById('indicator');
-        const links = document.querySelectorAll('.nav-link');
-        const menu = document.getElementById('nav-menu');
-        let clickTimeout;
+    updateCart();
 
-        function moveIndicator(element) {
-            if (window.innerWidth <= 992) return; 
-            indicator.style.width = `${element.offsetWidth}px`;
-            indicator.style.left = `${element.offsetLeft}px`;
-            indicator.style.opacity = '1';
-        }
+    showToast(
+      "Cupom REI10 aplicado: 10% de desconto!"
+    );
 
-        links.forEach(link => {
-            link.addEventListener('mouseenter', (e) => {
-                if(!indicator.classList.contains('clicked-state')) {
-                    moveIndicator(e.target);
-                }
-            });
-            
-            link.addEventListener('click', (e) => {
-                links.forEach(l => l.classList.remove('active-click'));
-                e.target.classList.add('active-click');
-                moveIndicator(e.target);
-                indicator.classList.add('clicked-state');
+  } else {
 
-                clearTimeout(clickTimeout);
-                clickTimeout = setTimeout(() => {
-                    indicator.classList.remove('clicked-state');
-                }, 800);
-            });
-        });
+    showToast(
+      "Cupom inválido."
+    );
 
-        menu.addEventListener('mouseleave', () => {
-            const activeLink = document.querySelector('.nav-link.active') || document.querySelector('.nav-link.active-click');
-            if (activeLink && window.innerWidth > 992) {
-                moveIndicator(activeLink);
-            } else {
-                indicator.style.opacity = '0';
-            }
-        });
+  }
+
+}
 
 
-        /* MENU HAMBÚRGUER */
-        const mobileMenuBtn = document.getElementById('mobile-menu');
-        mobileMenuBtn.addEventListener('click', () => {
-            const expanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
-            mobileMenuBtn.setAttribute('aria-expanded', !expanded);
-            mobileMenuBtn.classList.toggle('active');
-            menu.classList.toggle('active');
-        });
+/* =========================================================
+   CART OPEN/CLOSE
+========================================================= */
 
-        links.forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenuBtn.classList.remove('active');
-                mobileMenuBtn.setAttribute('aria-expanded', 'false');
-                menu.classList.remove('active');
-            });
-        });
+function openCart() {
+
+  document
+    .getElementById("cartDrawer")
+    .classList
+    .add("open");
+
+  document
+    .getElementById("overlay")
+    .classList
+    .add("open");
+
+  document.body.classList.add("no-scroll");
+
+}
 
 
-        /* SCROLL PROGRESS, SPY & TOP BUTTON */
-        const sections = document.querySelectorAll('section[id]');
-        const topBtn = document.getElementById("topBtn");
+function closeCart() {
 
-        window.addEventListener("scroll", () => {
-            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            let scrolled = (winScroll / height) * 100;
-            document.getElementById("progress").style.width = scrolled + "%";
+  document
+    .getElementById("cartDrawer")
+    .classList
+    .remove("open");
 
-            if (winScroll > 300) {
-                topBtn.style.display = "block";
-            } else {
-                topBtn.style.display = "none";
-            }
+  document
+    .getElementById("overlay")
+    .classList
+    .remove("open");
 
-            let scrollY = window.pageYOffset;
-            sections.forEach(current => {
-                const sectionHeight = current.offsetHeight;
-                const sectionTop = current.offsetTop - 180;
-                let sectionId = current.getAttribute('id');
-                const currentLink = document.querySelector('.menu a[href*=' + sectionId + ']');
-                
-                if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-                    if(!indicator.classList.contains('clicked-state')) {
-                        links.forEach(l => {
-                            l.classList.remove('active');
-                            l.classList.remove('active-click');
-                        });
-                        if (currentLink) {
-                            currentLink.classList.add('active');
-                            moveIndicator(currentLink);
-                        }
-                    }
-                }
-            });
-        });
+  document.body.classList.remove("no-scroll");
 
-        topBtn.addEventListener("click", () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-    </script>
+}
+
+
+/* =========================================================
+   CHECKOUT
+========================================================= */
+
+function openCheckout() {
+
+  if (!cart.length) {
+
+    showToast(
+      "Seu carrinho está vazio."
+    );
+
+    return;
+
+  }
+
+  const container =
+    document.getElementById(
+      "checkoutProducts"
+    );
+
+  container.innerHTML =
+    cart.map(item => `
+
+      <div class="checkout-product">
+
+        <span>
+          ${item.name} × ${item.qty}
+        </span>
+
+        <span>
+          ${money(item.price * item.qty)}
+        </span>
+
+      </div>
+
+    `).join("") +
+
+    `
+
+      <div
+        style="
+          display:flex;
+          justify-content:space-between;
+          margin-top:15px;
+          color:white;
+          font-weight:800;
+        "
+      >
+
+        <span>
+          TOTAL
+        </span>
+
+        <span style="color:var(--gold)">
+          ${money(cartTotals().total)}
+        </span>
+
+      </div>
+
+    `;
+
+
+  document
+    .getElementById("checkoutModal")
+    .classList
+    .add("open");
+
+}
+
+
+function closeCheckout() {
+
+  document
+    .getElementById("checkoutModal")
+    .classList
+    .remove("open");
+
+}
+
+
+function selectPayment(button) {
+
+  document
+    .querySelectorAll(".payment-method")
+    .forEach(btn =>
+      btn.classList.remove("active")
+    );
+
+  button.classList.add("active");
+
+}
+
+
+function finishCheckout() {
+
+  const name =
+    document
+      .getElementById("checkoutName")
+      .value
+      .trim();
+
+  const phone =
+    document
+      .getElementById("checkoutPhone")
+      .value
+      .trim();
+
+
+  if (!name || !phone) {
+
+    showToast(
+      "Preencha nome e WhatsApp."
+    );
+
+    return;
+
+  }
+
+
+  const items =
+    cart
+      .map(
+        item =>
+          `${item.name} x${item.qty}`
+      )
+      .join("\n");
+
+
+  const totals =
+    cartTotals();
+
+
+  const message =
+
+`👑 *PEDIDO BARBERKING*
+
+Cliente: ${name}
+WhatsApp: ${phone}
+
+*Produtos:*
+${items}
+
+Subtotal: ${money(totals.subtotal)}
+Desconto: ${money(totals.discount)}
+Frete: ${
+  totals.shipping === 0
+    ? "Grátis"
+    : money(totals.shipping)
+}
+
+*TOTAL: ${money(totals.total)}*
+
+Gostaria de confirmar meu pedido.`;
+
+
+  const url =
+    `https://wa.me/${CONFIG.whatsapp}?text=` +
+    encodeURIComponent(message);
+
+
+  window.open(
+    url,
+    "_blank"
+  );
+
+
+  cart = [];
+
+  saveCart();
+
+  updateCart();
+
+  closeCheckout();
+
+  closeCart();
+
+  showToast(
+    "Pedido preparado no WhatsApp!"
+  );
+
+}
+
+
+/* =========================================================
+   ACCOUNT
+========================================================= */
+
+function openAccount() {
+
+  const saved =
+    JSON.parse(
+      localStorage.getItem(
+        "barberking_profile"
+      )
+    );
+
+  if (saved) {
+
+    document.getElementById(
+      "accountName"
+    ).value = saved.name || "";
+
+    document.getElementById(
+      "accountEmail"
+    ).value = saved.email || "";
+
+    document.getElementById(
+      "accountPhone"
+    ).value = saved.phone || "";
+
+  }
+
+
+  document
+    .getElementById("accountModal")
+    .classList
+    .add("open");
+
+}
+
+
+function closeAccount() {
+
+  document
+    .getElementById("accountModal")
+    .classList
+    .remove("open");
+
+}
+
+
+document
+  .getElementById("accountForm")
+  .addEventListener(
+    "submit",
+    function(event) {
+
+      event.preventDefault();
+
+      const profile = {
+
+        name:
+          document
+            .getElementById("accountName")
+            .value,
+
+        email:
+          document
+            .getElementById("accountEmail")
+            .value,
+
+        phone:
+          document
+            .getElementById("accountPhone")
+            .value
+
+      };
+
+
+      localStorage.setItem(
+        "barberking_profile",
+        JSON.stringify(profile)
+      );
+
+
+      closeAccount();
+
+      showToast(
+        "Perfil salvo com sucesso! 👑"
+      );
+
+    }
+  );
+
+
+/* =========================================================
+   MODAIS
+========================================================= */
+
+function closeModalOutside(
+  event,
+  id
+) {
+
+  if (
+    event.target ===
+    document.getElementById(id)
+  ) {
+
+    document
+      .getElementById(id)
+      .classList
+      .remove("open");
+
+  }
+
+}
+
+
+function closeAllPanels() {
+
+  closeCart();
+
+}
+
+
+/* =========================================================
+   FAQ
+========================================================= */
+
+function toggleFaq(button) {
+
+  const item =
+    button.parentElement;
+
+  const answer =
+    item.querySelector(
+      ".faq-answer"
+    );
+
+
+  const isOpen =
+    item.classList.contains("open");
+
+
+  document
+    .querySelectorAll(".faq-item")
+    .forEach(faq => {
+
+      faq.classList.remove("open");
+
+      faq
+        .querySelector(".faq-answer")
+        .style.maxHeight = null;
+
+    });
+
+
+  if (!isOpen) {
+
+    item.classList.add("open");
+
+    answer.style.maxHeight =
+      answer.scrollHeight + "px";
+
+  }
+
+}
+
+
+/* =========================================================
+   MÁSCARA TELEFONE
+========================================================= */
+
+function phoneMask(input) {
+
+  input.addEventListener(
+    "input",
+    () => {
+
+      let value =
+        input.value
+          .replace(/\D/g, "")
+          .slice(0, 11);
+
+
+      if (value.length <= 10) {
+
+        value =
+          value.replace(
+            /^(\d{2})(\d)/,
+            "($1) $2"
+          );
+
+        value =
+          value.replace(
+            /(\d{4})(\d)/,
+            "$1-$2"
+          );
+
+      } else {
+
+        value =
+          value.replace(
+            /^(\d{2})(\d)/,
+            "($1) $2"
+          );
+
+        value =
+          value.replace(
+            /(\d{5})(\d)/,
+            "$1-$2"
+          );
+
+      }
+
+
+      input.value = value;
+
+    }
+  );
+
+}
+
+
+phoneMask(
+  document.getElementById(
+    "bookingPhone"
+  )
+);
+
+phoneMask(
+  document.getElementById(
+    "accountPhone"
+  )
+);
+
+phoneMask(
+  document.getElementById(
+    "checkoutPhone"
+  )
+);
+
+
+/* =========================================================
+   AGENDAMENTO
+========================================================= */
+
+const bookingDate =
+  document.getElementById(
+    "bookingDate"
+  );
+
+const bookingTime =
+  document.getElementById(
+    "bookingTime"
+  );
+
+
+const today =
+  new Date();
+
+
+today.setHours(
+  0, 0, 0, 0
+);
+
+
+bookingDate.min =
+  today
+    .toISOString()
+    .split("T")[0];
+
+
+bookingDate.addEventListener(
+  "change",
+  updateAvailableTimes
+);
+
+
+function getDayHours(date) {
+
+  const day =
+    date.getDay();
+
+  /*
+    0 = domingo
+    6 = sábado
+  */
+
+  if (day === 0) {
+
+    return {
+      start: 10,
+      end: 15
+    };
+
+  }
+
+  if (day === 6) {
+
+    return {
+      start: 8,
+      end: 18
+    };
+
+  }
+
+  return {
+    start: 9,
+    end: 20
+  };
+
+}
+
+
+function updateAvailableTimes() {
+
+  const value =
+    bookingDate.value;
+
+  bookingTime.innerHTML =
+    `<option value="">Selecione</option>`;
+
+
+  if (!value) {
+
+    bookingTime.innerHTML =
+      `<option value="">
+        Escolha uma data primeiro
+      </option>`;
+
+    return;
+
+  }
+
+
+  const date =
+    new Date(
+      value + "T00:00:00"
+    );
+
+
+  const hours =
+    getDayHours(date);
+
+
+  for (
+    let hour = hours.start;
+    hour < hours.end;
+    hour++
+  ) {
+
+    for (
+      let minute = 0;
+      minute < 60;
+      minute += 30
+    ) {
+
+      if (
+        hour === hours.end - 1 &&
+        minute === 30
+      ) {
+        continue;
+      }
+
+
+      const time =
+        String(hour).padStart(2,"0") +
+        ":" +
+        String(minute).padStart(2,"0");
+
+
+      const option =
+        document.createElement(
+          "option"
+        );
+
+      option.value = time;
+
+      option.textContent = time;
+
+      bookingTime.appendChild(
+        option
+      );
+
+    }
+
+  }
+
+}
+
+
+/* =========================================================
+   RESUMO AGENDAMENTO
+========================================================= */
+
+function updateBookingSummary() {
+
+  const service =
+    document
+      .getElementById(
+        "bookingService"
+      )
+      .value;
+
+
+  const barber =
+    document
+      .getElementById(
+        "bookingBarber"
+      )
+      .value;
+
+
+  const date =
+    document
+      .getElementById(
+        "bookingDate"
+      )
+      .value;
+
+
+  const time =
+    document
+      .getElementById(
+        "bookingTime"
+      )
+      .value;
+
+
+  let serviceName = "—";
+  let price = "—";
+
+
+  if (service) {
+
+    const parts =
+      service.split("|");
+
+    serviceName =
+      parts[0];
+
+    price =
+      money(
+        Number(parts[1])
+      );
+
+  }
+
+
+  document.getElementById(
+    "summaryService"
+  ).textContent =
+    serviceName;
+
+
+  document.getElementById(
+    "summaryBarber"
+  ).textContent =
+    barber || "—";
+
+
+  document.getElementById(
+    "summaryDate"
+  ).textContent =
+    date
+      ? new Date(
+          date + "T00:00:00"
+        ).toLocaleDateString(
+          "pt-BR"
+        )
+      : "—";
+
+
+  document.getElementById(
+    "summaryTime"
+  ).textContent =
+    time || "—";
+
+
+  document.getElementById(
+    "summaryPrice"
+  ).textContent =
+    price;
+
+}
+
+
+[
+  "bookingService",
+  "bookingBarber",
+  "bookingDate",
+  "bookingTime"
+].forEach(id => {
+
+  document
+    .getElementById(id)
+    .addEventListener(
+      "change",
+      updateBookingSummary
+    );
+
+});
+
+
+/* =========================================================
+   ENVIO AGENDAMENTO
+========================================================= */
+
+document
+  .getElementById("bookingForm")
+  .addEventListener(
+    "submit",
+    function(event) {
+
+      event.preventDefault();
+
+
+      const name =
+        document
+          .getElementById(
+            "bookingName"
+          )
+          .value
+          .trim();
+
+
+      const phone =
+        document
+          .getElementById(
+            "bookingPhone"
+          )
+          .value
+          .trim();
+
+
+      const service =
+        document
+          .getElementById(
+            "bookingService"
+          )
+          .value;
+
+
+      const barber =
+        document
+          .getElementById(
+            "bookingBarber"
+          )
+          .value;
+
+
+      const date =
+        document
+          .getElementById(
+            "bookingDate"
+          )
+          .value;
+
+
+      const time =
+        document
+          .getElementById(
+            "bookingTime"
+          )
+          .value;
+
+
+      const notes =
+        document
+          .getElementById(
+            "bookingNotes"
+          )
+          .value
+          .trim();
+
+
+      if (
+        !name ||
+        !phone ||
+        !service ||
+        !date ||
+        !time
+      ) {
+
+        showToast(
+          "Preencha todos os campos obrigatórios."
+        );
+
+        return;
+
+      }
+
+
+      const parts =
+        service.split("|");
+
+
+      const serviceName =
+        parts[0];
+
+      const price =
+        Number(parts[1]);
+
+
+      const formattedDate =
+        new Date(
+          date + "T00:00:00"
+        ).toLocaleDateString(
+          "pt-BR"
+        );
+
+
+      const message =
+
+`👑 *NOVO AGENDAMENTO — BARBERKING*
+
+Cliente: ${name}
+WhatsApp: ${phone}
+
+Serviço: ${serviceName}
+Valor: ${money(price)}
+
+Barbeiro: ${barber}
+Data: ${formattedDate}
+Horário: ${time}
+
+Observações:
+${notes || "Nenhuma"}
+
+Gostaria de confirmar este horário.`;
+
+
+      const url =
+        `https://wa.me/${CONFIG.whatsapp}?text=` +
+        encodeURIComponent(message);
+
+
+      document
+        .getElementById(
+          "bookingFormContainer"
+        )
+        .style.display = "none";
+
+
+      document
+        .getElementById(
+          "bookingSuccess"
+        )
+        .style.display = "block";
+
+
+      window.open(
+        url,
+        "_blank"
+      );
+
+
+      showToast(
+        "Agendamento preparado no WhatsApp! 👑"
+      );
+
+    }
+  );
+
+
+function resetBooking() {
+
+  document
+    .getElementById(
+      "bookingForm"
+    )
+    .reset();
+
+
+  document
+    .getElementById(
+      "bookingFormContainer"
+    )
+    .style.display = "block";
+
+
+  document
+    .getElementById(
+      "bookingSuccess"
+    )
+    .style.display = "none";
+
+
+  bookingTime.innerHTML =
+    `<option value="">
+      Escolha uma data primeiro
+    </option>`;
+
+
+  updateBookingSummary();
+
+}
+
+
+/* =========================================================
+   NEWSLETTER
+========================================================= */
+
+document
+  .getElementById("newsletterForm")
+  .addEventListener(
+    "submit",
+    function(event) {
+
+      event.preventDefault();
+
+      const email =
+        document
+          .getElementById(
+            "newsletterEmail"
+          )
+          .value
+          .trim();
+
+
+      if (!email) return;
+
+
+      localStorage.setItem(
+        "barberking_newsletter",
+        email
+      );
+
+
+      this.reset();
+
+
+      showToast(
+        "Você entrou para nossa lista! 👑"
+      );
+
+    }
+  );
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+let toastTimeout;
+
+
+function showToast(message) {
+
+  const toast =
+    document.getElementById(
+      "toast"
+    );
+
+
+  toast.textContent =
+    message;
+
+
+  toast.classList.add(
+    "show"
+  );
+
+
+  clearTimeout(
+    toastTimeout
+  );
+
+
+  toastTimeout =
+    setTimeout(
+      () => {
+
+        toast.classList.remove(
+          "show"
+        );
+
+      },
+      3500
+    );
+
+}
+
+
+/* =========================================================
+   ESC PARA FECHAR
+========================================================= */
+
+document.addEventListener(
+  "keydown",
+  event => {
+
+    if (event.key === "Escape") {
+
+      closeCart();
+
+      closeAccount();
+
+      closeCheckout();
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   INICIALIZAÇÃO
+========================================================= */
+
+renderProducts();
+
+updateCart();
+
+updateBookingSummary();
+
+</script>
+
 </body>
 </html>
-
-```
